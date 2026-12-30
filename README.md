@@ -8,6 +8,7 @@ Storyboard de cours selon la méthode ABC Learning Design, et création de la st
 - Glisser-déposer, analyse et conseils d'équilibre, graphique des types dans le temps.
 - « Générer le cours » : les sections manquantes et une activité masquée par carte, au choix parmi les activités disponibles sur le site, plugins tiers compris. Celles qui demandent un fichier ou une adresse sont à ajouter à la main.
 - Les cartes suivent les sections réordonnées.
+- Le storyboard est inclus dans les sauvegardes, restaurations, duplications et imports de cours.
 - Verbes de la taxonomie de Bloom révisée (2001) proposés pour rédiger les objectifs.
 - Si les objectifs (outcomes) sont activés sur le site, les objectifs sont synchronisés dans les deux sens : ceux des cartes sont ajoutés au cours et reliés aux activités générées ; un objectif reformulé dans Moodle met à jour sa carte ; les objectifs existants sont proposés dans les cartes. Rien n'est supprimé automatiquement.
 - Import et export compatibles [ABC Scéno](https://abc-sceno.forge.apps.education.fr/) (JSON, CSV), export PDF.
@@ -38,7 +39,7 @@ Le plugin se trouve ensuite dans chaque cours, menu « Plus » > « ABC Learning
 
 ## État
 
-Version alpha. La sauvegarde et la restauration de cours n'incluent pas encore le storyboard.
+Version alpha.
 
 ## Licence
 

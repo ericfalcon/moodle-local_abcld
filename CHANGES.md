@@ -1,6 +1,6 @@
 # Changes
 
-## 0.10.0
+## 0.10.1
 
 First public release.
 
@@ -12,6 +12,7 @@ First public release.
 - Course backup, restore, duplication and import.
 - Course subsections as columns of their own.
 - Cards from the activities already in a course.
+- Dark mode and yellow on black scheme of the Épure theme; disabled arrows stay visible.
 - Cards can be dropped anywhere in a column, including below its last card.
 - Card links stay readable when a theme forces its own link colour (high contrast).
 - Accessible storyboard: keyboard and touch moves, contrasted colours, Boost dark mode.

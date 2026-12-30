@@ -3,7 +3,8 @@
     --abcld-text: #1a202c;
 }
 
-[data-bs-theme="dark"] .local-abcld {
+[data-bs-theme="dark"] .local-abcld,
+html.epure-dark .local-abcld {
     --abcld-text: #f1f3f5;
 }
 
@@ -12,7 +13,8 @@
     --abcld-hue: #2b6cb0;
 }
 
-[data-bs-theme="dark"] .local-abcld .abcld-type-acquisition {
+[data-bs-theme="dark"] .local-abcld .abcld-type-acquisition,
+html.epure-dark .local-abcld .abcld-type-acquisition {
     --abcld-bg: #16314d;
     --abcld-hue: #6fb1f0;
 }
@@ -22,7 +24,8 @@
     --abcld-hue: #276e49;
 }
 
-[data-bs-theme="dark"] .local-abcld .abcld-type-collaboration {
+[data-bs-theme="dark"] .local-abcld .abcld-type-collaboration,
+html.epure-dark .local-abcld .abcld-type-collaboration {
     --abcld-bg: #17392a;
     --abcld-hue: #62cf90;
 }
@@ -32,7 +35,8 @@
     --abcld-hue: #a84a1b;
 }
 
-[data-bs-theme="dark"] .local-abcld .abcld-type-discussion {
+[data-bs-theme="dark"] .local-abcld .abcld-type-discussion,
+html.epure-dark .local-abcld .abcld-type-discussion {
     --abcld-bg: #46290f;
     --abcld-hue: #f49d63;
 }
@@ -42,7 +46,8 @@
     --abcld-hue: #6b46c1;
 }
 
-[data-bs-theme="dark"] .local-abcld .abcld-type-investigation {
+[data-bs-theme="dark"] .local-abcld .abcld-type-investigation,
+html.epure-dark .local-abcld .abcld-type-investigation {
     --abcld-bg: #2e2350;
     --abcld-hue: #b39af5;
 }
@@ -52,7 +57,8 @@
     --abcld-hue: #b92a2a;
 }
 
-[data-bs-theme="dark"] .local-abcld .abcld-type-practice {
+[data-bs-theme="dark"] .local-abcld .abcld-type-practice,
+html.epure-dark .local-abcld .abcld-type-practice {
     --abcld-bg: #4a1f1f;
     --abcld-hue: #f58a8a;
 }
@@ -62,9 +68,52 @@
     --abcld-hue: #8a5a10;
 }
 
-[data-bs-theme="dark"] .local-abcld .abcld-type-production {
+[data-bs-theme="dark"] .local-abcld .abcld-type-production,
+html.epure-dark .local-abcld .abcld-type-production {
     --abcld-bg: #3d3210;
     --abcld-hue: #e6bb4d;
+}
+
+/* Épure following the device setting. */
+@media (prefers-color-scheme: dark) {
+    html.epure-dark-auto .local-abcld {
+        --abcld-text: #f1f3f5;
+    }
+    html.epure-dark-auto .local-abcld .abcld-type-acquisition {
+        --abcld-bg: #16314d;
+        --abcld-hue: #6fb1f0;
+    }
+    html.epure-dark-auto .local-abcld .abcld-type-collaboration {
+        --abcld-bg: #17392a;
+        --abcld-hue: #62cf90;
+    }
+    html.epure-dark-auto .local-abcld .abcld-type-discussion {
+        --abcld-bg: #46290f;
+        --abcld-hue: #f49d63;
+    }
+    html.epure-dark-auto .local-abcld .abcld-type-investigation {
+        --abcld-bg: #2e2350;
+        --abcld-hue: #b39af5;
+    }
+    html.epure-dark-auto .local-abcld .abcld-type-practice {
+        --abcld-bg: #4a1f1f;
+        --abcld-hue: #f58a8a;
+    }
+    html.epure-dark-auto .local-abcld .abcld-type-production {
+        --abcld-bg: #3d3210;
+        --abcld-hue: #e6bb4d;
+    }
+}
+
+/* Épure's yellow on black scheme. The chart keeps one colour per type. */
+html.epure-a11y-scheme-yellow .local-abcld .abcld-card[class*="abcld-type-"],
+html.epure-a11y-scheme-yellow .local-abcld .abcld-legend-item[class*="abcld-type-"] {
+    --abcld-bg: #000;
+    --abcld-hue: #ff0;
+    --abcld-text: #ff0;
+
+    border: 1px solid #ff0;
+    border-left-width: 6px;
 }
 
 .local-abcld .abcld-board {
@@ -196,7 +245,8 @@
 }
 
 .local-abcld .abcld-move:disabled {
-    opacity: .35;
+    border-style: dashed;
+    opacity: .7;
 }
 
 /* Cards keep their own background in every theme: high contrast modes that recolour

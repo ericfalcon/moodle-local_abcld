@@ -151,7 +151,7 @@ class course_generator {
             'introeditor' => ['text' => $intro, 'format' => FORMAT_HTML, 'itemid' => 0],
         ];
 
-        if (!in_array($modulename, ['page', 'forum', 'assign'])) {
+        if (!in_array($modulename, ['page', 'forum'])) {
             $info = self::from_form_defaults($course, $modulename, $info);
         }
 
@@ -169,21 +169,6 @@ class course_generator {
                 $info->scale = 0;
                 $info->forcesubscribe = FORUM_CHOOSESUBSCRIBE;
                 $info->grade_forum = 0;
-                break;
-            case 'assign':
-                foreach (
-                    [
-                    'alwaysshowdescription' => 1, 'submissiondrafts' => 1, 'requiresubmissionstatement' => 0,
-                    'sendnotifications' => 0, 'sendstudentnotifications' => 1, 'sendlatenotifications' => 0,
-                    'duedate' => 0, 'allowsubmissionsfromdate' => 0, 'grade' => 100, 'cutoffdate' => 0,
-                    'gradingduedate' => 0, 'teamsubmission' => 0, 'requireallteammemberssubmit' => 0,
-                    'teamsubmissiongroupingid' => 0, 'blindmarking' => 0, 'attemptreopenmethod' => 'none',
-                    'maxattempts' => -1, 'markingworkflow' => 0, 'markingallocation' => 0,
-                    'activityformat' => 0, 'timelimit' => 0, 'submissionattachments' => 0,
-                    ] as $field => $value
-                ) {
-                    $info->$field = $value;
-                }
                 break;
         }
 
@@ -284,6 +269,8 @@ class course_generator {
                 continue;
             }
             if (array_key_exists('text', $value)) {
+                // An empty editor exports no text at all, which some modules refuse.
+                $value['text'] = (string) $value['text'];
                 $value['format'] = $value['format'] ?? FORMAT_HTML;
                 $value['itemid'] = $value['itemid'] ?? 0;
                 $values[$key] = $value;

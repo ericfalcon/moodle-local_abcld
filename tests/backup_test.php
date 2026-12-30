@@ -92,6 +92,7 @@ final class backup_test extends \advanced_testcase {
             'title' => 'Quiz', 'type' => 'practice', 'duration' => 15, 'week' => 2, 'objective' => 'Spot risks']);
         manager::save_card($design->id, (object) [
             'title' => 'Later', 'type' => 'discussion', 'duration' => 5, 'week' => 5]);
+        $this->new_page();
         course_generator::generate($course, $design);
 
         $backupid = $this->backup($course->id);
@@ -142,5 +143,13 @@ final class backup_test extends \advanced_testcase {
         $this->assertEquals(2, $card->week);
         $this->assertEquals(manager::get_course_sections($copy)[2]->id, $card->sectionid);
         $this->assertSame('mod_subsection', manager::get_course_sections($copy)[2]->component);
+    }
+
+    /**
+     * Start a new page, as each web request does: activity forms set its course once.
+     */
+    protected function new_page(): void {
+        global $PAGE;
+        $PAGE = new \moodle_page();
     }
 }

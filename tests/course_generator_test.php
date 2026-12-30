@@ -44,6 +44,7 @@ final class course_generator_test extends \advanced_testcase {
             $DB->set_field('local_abcld_design', 'unitnames', json_encode([2 => 'Practise']), ['id' => $design->id]);
             $design = manager::get_design($course);
 
+            $this->new_page();
             $result = course_generator::generate($course, $design);
             $this->assertSame([], $result['errors']);
             $this->assertEquals(6, $result['created']);
@@ -58,6 +59,7 @@ final class course_generator_test extends \advanced_testcase {
             $this->assertCount(2, $modinfo->get_instances_of('assign'));
             $this->assertSame('Practise', $modinfo->get_section_info(2)->name);
 
+            $this->new_page();
             $again = course_generator::generate($course, $design);
             $this->assertEquals(0, $again['created']);
             $this->assertEquals(6, $again['skipped']);
@@ -109,6 +111,7 @@ final class course_generator_test extends \advanced_testcase {
 
         // The activity lands in the existing section; only the missing sections are added.
         manager::save_card($design->id, (object) ['title' => 'b', 'type' => 'practice', 'duration' => 5, 'week' => 5]);
+        $this->new_page();
         $result = course_generator::generate($course, $design);
         $this->assertSame([], $result['errors']);
         $this->assertCount(5, manager::get_course_sections($course));
@@ -175,6 +178,7 @@ final class course_generator_test extends \advanced_testcase {
                 'activity' => $module, 'description' => 'Text']);
         }
 
+        $this->new_page();
         $result = course_generator::generate($course, $design);
         $this->assertSame(0, $DB->count_records('course_modules', ['instance' => 0]));
         $created = [];
@@ -223,6 +227,7 @@ final class course_generator_test extends \advanced_testcase {
         $outcomeid = $DB->get_field('local_abcld_card', 'outcomeid', ['id' => $id]);
         $this->assertSame('Rank risks', $DB->get_field('grade_outcomes', 'fullname', ['id' => $outcomeid]));
 
+        $this->new_page();
         $result = course_generator::generate($course, $design);
         $this->assertSame([], $result['errors']);
         $linked = $DB->count_records_select('grade_items', 'courseid = ? AND outcomeid IS NOT NULL', [$course->id]);
@@ -361,6 +366,7 @@ final class course_generator_test extends \advanced_testcase {
             'week' => 2]);
         $new = manager::save_card($design->id, (object) ['title' => 'new', 'type' => 'practice', 'duration' => 5,
             'week' => 4]);
+        $this->new_page();
         $result = course_generator::generate($course, $design);
         $this->assertSame([], $result['errors']);
 
@@ -402,8 +408,42 @@ final class course_generator_test extends \advanced_testcase {
         // Again: nothing new, and generating does not duplicate the activities.
         $this->assertSame(0, course_importer::import($course, $design));
         $before = $DB->count_records('course_modules', ['course' => $course->id]);
+        $this->new_page();
         $result = course_generator::generate($course, $design);
         $this->assertSame(2, $result['skipped']);
         $this->assertEquals($before, $DB->count_records('course_modules', ['course' => $course->id]));
+    }
+
+    /**
+     * A generated assignment has the submission and feedback types of a manual one.
+     *
+     * @covers \local_abcld\course_generator
+     */
+    public function test_assignment_defaults(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 1]);
+        $design = manager::get_design($course);
+        manager::save_card($design->id, (object) ['title' => 'Essay', 'type' => 'production', 'activity' => 'assign',
+            'duration' => 10, 'week' => 1]);
+        $this->assertSame([], course_generator::generate($course, $design)['errors']);
+
+        $assign = $DB->get_field('assign', 'id', ['course' => $course->id], MUST_EXIST);
+        foreach (['assignsubmission' => 'file', 'assignfeedback' => 'comments'] as $subtype => $plugin) {
+            $this->assertEquals(1, $DB->get_field(
+                'assign_plugin_config',
+                'value',
+                ['assignment' => $assign, 'subtype' => $subtype, 'plugin' => $plugin, 'name' => 'enabled']
+            ), $plugin);
+        }
+    }
+
+    /**
+     * Start a new page, as each web request does: activity forms set its course once.
+     */
+    protected function new_page(): void {
+        global $PAGE;
+        $PAGE = new \moodle_page();
     }
 }

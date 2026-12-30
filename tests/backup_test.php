@@ -115,4 +115,32 @@ final class backup_test extends \advanced_testcase {
         $this->restore($this->backup($course->id), $newid, \backup::TARGET_EXISTING_ADDING);
         $this->assertCount(2, manager::get_cards($newdesign->id));
     }
+
+    /**
+     * A card of a subsection follows it into the copy.
+     */
+    public function test_subsection_cards(): void {
+        global $CFG, $DB;
+        if (!\core_component::get_component_directory('mod_subsection')) {
+            $this->markTestSkipped('No subsections before Moodle 4.5.');
+        }
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $CFG->backup_file_logger_level = \backup::LOG_NONE;
+        \core\plugininfo\mod::enable_plugin('subsection', 1);
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 2]);
+        $this->getDataGenerator()->create_module('subsection', ['course' => $course->id, 'section' => 1, 'name' => 'Part A']);
+        $design = manager::get_design($course);
+        manager::save_card($design->id, (object) ['title' => 'in A', 'type' => 'practice', 'duration' => 5, 'week' => 2]);
+
+        $newid = \restore_dbops::create_new_course('Copy', 'copy', $course->category);
+        $this->restore($this->backup($course->id), $newid, \backup::TARGET_NEW_COURSE);
+
+        $copy = get_course($newid);
+        $newdesign = $DB->get_record('local_abcld_design', ['courseid' => $newid], '*', MUST_EXIST);
+        $card = manager::get_course_cards($copy, $newdesign)[0];
+        $this->assertEquals(2, $card->week);
+        $this->assertEquals(manager::get_course_sections($copy)[2]->id, $card->sectionid);
+        $this->assertSame('mod_subsection', manager::get_course_sections($copy)[2]->component);
+    }
 }

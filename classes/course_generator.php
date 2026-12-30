@@ -59,17 +59,17 @@ class course_generator {
         $weeks = array_unique(array_map(function ($card) {
             return (int) $card->week;
         }, $cards));
-        // Append the missing sections after the last one (and before any subsection).
-        $sections = manager::get_course_sections($course);
-        for ($number = ($sections ? max(array_keys($sections)) : 0) + 1; $number <= max($weeks); $number++) {
-            course_create_section($course, $number);
+        // Append the missing sections after the last one.
+        for ($number = count(manager::get_course_sections($course)) + 1; $number <= max($weeks); $number++) {
+            course_create_section($course, 0);
         }
 
         $names = manager::get_unit_names($design);
+        $sections = manager::get_course_sections($course);
         foreach ($weeks as $week) {
-            $section = $DB->get_record('course_sections', ['course' => $course->id, 'section' => $week]);
             // Only name sections that the teacher has not named: otherwise the course format decides.
-            if ($section && !empty($names[$week]) && trim((string) $section->name) === '') {
+            if (isset($sections[$week]) && !empty($names[$week]) && trim((string) $sections[$week]->name) === '') {
+                $section = $DB->get_record('course_sections', ['id' => $sections[$week]->id]);
                 course_update_section($course, $section, ['name' => $names[$week]]);
             }
         }
@@ -77,8 +77,11 @@ class course_generator {
         // Cards in new columns now have a section to belong to.
         manager::sync_sections($course, $design->id);
         $options = activities::options($course);
+        // A column is not a section number once subsections are involved.
+        $sections = manager::get_course_sections($course);
 
         foreach ($cards as $card) {
+            $card->sectionnum = isset($sections[$card->week]) ? (int) $sections[$card->week]->section : (int) $card->week;
             // Also covers objectives written before outcomes were enabled.
             outcomes::sync_card($course, (int) $card->id);
             if ($card->cmid && $DB->record_exists('course_modules', ['id' => $card->cmid, 'deletioninprogress' => 0])) {
@@ -105,7 +108,7 @@ class course_generator {
                 // The activity needs something only the teacher can provide: offer the form.
                 $url = new \moodle_url(
                     '/course/modedit.php',
-                    ['add' => $modulename, 'course' => $course->id, 'section' => (int) $card->week, 'return' => 0, 'sr' => 0]
+                    ['add' => $modulename, 'course' => $course->id, 'section' => $card->sectionnum, 'return' => 0, 'sr' => 0]
                 );
                 $result['failed']++;
                 $result['errors'][] = get_string('generatemanual', 'local_abcld', (object) [
@@ -141,7 +144,7 @@ class course_generator {
         $info = (object) [
             'modulename' => $modulename,
             'course' => $course->id,
-            'section' => (int) $card->week,
+            'section' => $card->sectionnum,
             'visible' => 0,
             'cmidnumber' => '',
             'name' => $card->title,

@@ -36,9 +36,15 @@ class checker {
      * @param \stdClass[] $cards
      * @param int $dominant Dominance threshold in percent.
      * @param string[] $titles Column titles by number, used in the messages.
+     * @param int[] $divided Columns whose activities are in their subsections.
      * @return array[] Each: ['level' => 'warning'|'tip', 'message' => string, 'cardid' => int|null]
      */
-    public static function check(array $cards, int $dominant = self::DEFAULT_DOMINANT, array $titles = []): array {
+    public static function check(
+        array $cards,
+        int $dominant = self::DEFAULT_DOMINANT,
+        array $titles = [],
+        array $divided = []
+    ): array {
         if (!$cards) {
             return [];
         }
@@ -97,7 +103,7 @@ class checker {
             // Only gaps between two columns that have activities.
             $weeks = $active ? array_keys($active) : [1];
             for ($week = min($weeks) + 1; $week < max($weeks); $week++) {
-                if (empty($stats['weeks'][$week]['total'])) {
+                if (empty($stats['weeks'][$week]['total']) && !in_array($week, $divided)) {
                     $advice[] = self::item('tip', get_string('advice_emptyweek', 'local_abcld', $titles[$week] ?? $week));
                 }
             }

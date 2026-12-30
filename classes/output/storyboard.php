@@ -96,7 +96,14 @@ class storyboard implements \renderable, \templatable {
         for ($number = 1; $number <= $maxweek; $number++) {
             $titles[$number] = manager::column_title($this->course, $number);
         }
-        foreach (checker::check($this->cards, $threshold, $titles) as $item) {
+        foreach (
+            checker::check(
+                $this->cards,
+                $threshold,
+                $titles,
+                manager::get_divided_columns($this->course)
+            ) as $item
+        ) {
             $advice[] = [
                 'warning' => $item['level'] === 'warning',
                 'message' => $item['message'],

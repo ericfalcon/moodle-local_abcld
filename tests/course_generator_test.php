@@ -326,4 +326,51 @@ final class course_generator_test extends \advanced_testcase {
         set_config('verbs_production', "Film, Write\nWrite,, Record", 'local_abcld');
         $this->assertSame(['Film', 'Write', 'Record'], bloom::suited('production'));
     }
+
+    /**
+     * Subsections are columns of their own, after their section, and receive their activities.
+     *
+     * @covers \local_abcld\manager
+     * @covers \local_abcld\course_generator
+     */
+    public function test_subsections(): void {
+        global $DB;
+        if (!\core_component::get_component_directory('mod_subsection')) {
+            $this->markTestSkipped('No subsections before Moodle 4.5.');
+        }
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        \core\plugininfo\mod::enable_plugin('subsection', 1);
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 2]);
+        $design = manager::get_design($course);
+        $later = manager::save_card($design->id, (object) ['title' => 'in 2', 'type' => 'practice', 'duration' => 5,
+            'week' => 2]);
+        $this->getDataGenerator()->create_module('subsection', ['course' => $course->id, 'section' => 1, 'name' => 'Part A']);
+
+        // Section 1, its subsection, then section 2: the card of section 2 moved to the third column.
+        $columns = manager::get_course_sections($course);
+        $this->assertCount(3, $columns);
+        $this->assertSame('mod_subsection', $columns[2]->component);
+        $this->assertStringContainsString('› Part A', manager::column_title($course, 2));
+        $cards = manager::get_course_cards($course, $design);
+        $this->assertEquals(3, $cards[0]->week);
+        $this->assertEquals($later, $cards[0]->id);
+        $this->assertSame([1], manager::get_divided_columns($course));
+
+        $insub = manager::save_card($design->id, (object) ['title' => 'in A', 'type' => 'practice', 'duration' => 5,
+            'week' => 2]);
+        $new = manager::save_card($design->id, (object) ['title' => 'new', 'type' => 'practice', 'duration' => 5,
+            'week' => 4]);
+        $result = course_generator::generate($course, $design);
+        $this->assertSame([], $result['errors']);
+
+        $columns = manager::get_course_sections($course);
+        $this->assertCount(4, $columns);
+        $this->assertEmpty($columns[4]->component);
+        foreach ([$insub => 2, $later => 3, $new => 4] as $cardid => $column) {
+            $card = manager::get_card($cardid, $design->id);
+            $this->assertEquals($column, $card->week);
+            $this->assertEquals($columns[$column]->id, $DB->get_field('course_modules', 'section', ['id' => $card->cmid]));
+        }
+    }
 }

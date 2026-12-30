@@ -78,9 +78,10 @@ class manager {
     }
 
     /**
-     * Sections of the course that can receive activities, indexed by section number.
+     * Sections and subsections of the course that can receive activities, indexed by column number.
      *
-     * The general section (0) and subsections are left out.
+     * Columns follow the order of the course page: each section, then its subsections.
+     * The general section (0) is left out, but not its subsections.
      *
      * @param \stdClass $course
      * @return \section_info[]
@@ -89,13 +90,72 @@ class manager {
         if (!self::uses_sections($course)) {
             return [];
         }
-        $sections = [];
-        foreach (get_fast_modinfo($course)->get_section_info_all() as $section) {
-            if ($section->section > 0 && empty($section->component)) {
-                $sections[(int) $section->section] = $section;
+        $modinfo = get_fast_modinfo($course);
+        $regular = [];
+        $subsections = [];
+        foreach ($modinfo->get_section_info_all() as $section) {
+            if (empty($section->component)) {
+                $regular[] = $section;
+            } else if ($section->component === 'mod_subsection') {
+                $subsections[$section->itemid] = $section;
             }
         }
-        return $sections;
+
+        $columns = [];
+        foreach ($regular as $section) {
+            if ($section->section > 0) {
+                $columns[count($columns) + 1] = $section;
+            }
+            foreach ($modinfo->sections[$section->section] ?? [] as $cmid) {
+                $cm = $modinfo->get_cm($cmid);
+                if ($cm->modname === 'subsection' && isset($subsections[$cm->instance]) && !$cm->deletioninprogress) {
+                    $columns[count($columns) + 1] = $subsections[$cm->instance];
+                }
+            }
+        }
+        return $columns;
+    }
+
+    /**
+     * Columns of the sections that are divided into subsections.
+     *
+     * @param \stdClass $course
+     * @return int[]
+     */
+    public static function get_divided_columns(\stdClass $course): array {
+        $divided = [];
+        $parent = 0;
+        foreach (self::get_course_sections($course) as $number => $section) {
+            if (empty($section->component)) {
+                $parent = $number;
+            } else if ($parent) {
+                $divided[$parent] = $parent;
+            }
+        }
+        return array_values($divided);
+    }
+
+    /**
+     * Name of a section, preceded by the name of its parent for a subsection.
+     *
+     * @param \stdClass $course
+     * @param \section_info $section
+     * @return string
+     */
+    protected static function section_title(\stdClass $course, \section_info $section): string {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $name = get_section_name($course, $section);
+        if ($section->component !== 'mod_subsection') {
+            return $name;
+        }
+        $modinfo = get_fast_modinfo($course);
+        foreach ($modinfo->get_instances_of('subsection') as $cm) {
+            if ($cm->instance == $section->itemid) {
+                return get_section_name($course, $modinfo->get_section_info($cm->sectionnum)) . ' › ' . $name;
+            }
+        }
+        return $name;
     }
 
     /**
@@ -107,13 +167,15 @@ class manager {
      * @return string
      */
     public static function column_title(\stdClass $course, int $number): string {
-        global $CFG;
-        require_once($CFG->dirroot . '/course/lib.php');
         $sections = self::get_course_sections($course);
-        if (!isset($sections[$number])) {
-            return self::unit_label($course, $number);
+        if (isset($sections[$number])) {
+            return self::section_title($course, $sections[$number]);
         }
-        return get_section_name($course, $sections[$number]);
+        // A column still to be created: numbered after the sections, subsections not counted.
+        $subsections = count(array_filter($sections, function ($section) {
+            return !empty($section->component);
+        }));
+        return self::unit_label($course, max(1, $number - $subsections));
     }
 
     /**
@@ -126,7 +188,9 @@ class manager {
     public static function get_sequence_names(\stdClass $course, \stdClass $design): array {
         $names = self::get_unit_names($design);
         foreach (self::get_course_sections($course) as $number => $section) {
-            if (trim((string) $section->name) !== '') {
+            if (!empty($section->component)) {
+                $names[$number] = self::section_title($course, $section);
+            } else if (trim((string) $section->name) !== '') {
                 $names[$number] = $section->name;
             }
         }

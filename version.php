@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_abcld';
-$plugin->version   = 2026123011;
+$plugin->version   = 2026123012;
 $plugin->requires  = 2023100900; // Moodle 4.3.
 $plugin->supported = [403, 503];
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '0.9.1';
+$plugin->release   = '0.9.2';

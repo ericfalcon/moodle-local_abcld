@@ -25,6 +25,15 @@ import Ajax from 'core/ajax';
 import Notification from 'core/notification';
 
 let dragged = null;
+let origin = null;
+
+/**
+ * Card container of the column under the pointer: a card can be dropped anywhere in a column.
+ *
+ * @param {HTMLElement} element Element under the pointer.
+ * @returns {HTMLElement|null}
+ */
+const getZone = element => element.closest('.abcld-week')?.querySelector('[data-region="abcld-cards"]') || null;
 
 /**
  * Index of the card to insert before, from the pointer's vertical position.
@@ -129,13 +138,14 @@ export const init = () => {
             return;
         }
         dragged = card;
+        origin = {parent: card.parentNode, next: card.nextElementSibling};
         card.classList.add('abcld-dragging');
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', card.dataset.cardid);
     });
 
     root.addEventListener('dragover', e => {
-        const zone = e.target.closest('[data-region="abcld-cards"]');
+        const zone = getZone(e.target);
         if (!dragged || !zone) {
             return;
         }
@@ -148,17 +158,22 @@ export const init = () => {
     root.addEventListener('dragend', () => {
         if (dragged) {
             dragged.classList.remove('abcld-dragging');
+            // Released outside any column: show the card where it still is.
+            if (origin) {
+                origin.parent.insertBefore(dragged, origin.next);
+            }
         }
         root.querySelectorAll('.abcld-dragover').forEach(el => el.classList.remove('abcld-dragover'));
         dragged = null;
     });
 
     root.addEventListener('drop', e => {
-        const zone = e.target.closest('[data-region="abcld-cards"]');
+        const zone = getZone(e.target);
         if (!dragged || !zone) {
             return;
         }
         e.preventDefault();
+        origin = null;
         save(courseid, dragged, zone, [...zone.querySelectorAll('.abcld-card')].indexOf(dragged));
     });
 };

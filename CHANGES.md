@@ -1,6 +1,6 @@
 # Changes
 
-## 0.9.1
+## 0.9.2
 
 First public release.
 
@@ -11,4 +11,5 @@ First public release.
 - ABC Scéno compatible import and export, PDF export.
 - Course backup, restore, duplication and import.
 - Course subsections as columns of their own.
+- Cards can be dropped anywhere in a column, including below its last card.
 - Accessible storyboard: keyboard and touch moves, contrasted colours, Boost dark mode.

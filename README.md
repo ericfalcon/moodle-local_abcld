@@ -11,15 +11,27 @@ Storyboard de cours selon la méthode ABC Learning Design, et création de la st
 
 ## Installation
 
-Moodle 4.3 ou plus récent. Le dossier doit s'appeler `abcld` :
+Testé avec Moodle 4.3.12 et 5.3.1. Le dossier doit s'appeler `abcld`. Depuis la racine de Moodle :
+
+Moodle 5.1 ou plus récent :
+
+```bash
+git clone https://github.com/ericfalcon/moodle_local_abcld.git public/local/abcld
+```
+
+Moodle 4.3 à 5.0 :
 
 ```bash
 git clone https://github.com/ericfalcon/moodle_local_abcld.git local/abcld
 ```
 
+Puis, dans les deux cas :
+
 ```bash
 php admin/cli/upgrade.php
 ```
+
+Le plugin se trouve ensuite dans chaque cours, menu « Plus » > « ABC Learning Design ».
 
 ## État
 

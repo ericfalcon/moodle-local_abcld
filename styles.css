@@ -198,3 +198,12 @@
 .local-abcld .abcld-move:disabled {
     opacity: .35;
 }
+
+/* Cards keep their own background in every theme: high contrast modes that recolour
+   links would otherwise make these unreadable. */
+.local-abcld .abcld-card .abcld-card-actions a,
+.local-abcld .abcld-card .abcld-card-actions a:visited,
+.local-abcld .abcld-card .abcld-card-actions a:hover,
+.local-abcld .abcld-card .abcld-card-actions a:focus {
+    color: var(--abcld-text) !important; /* stylelint-disable-line declaration-no-important */
+}

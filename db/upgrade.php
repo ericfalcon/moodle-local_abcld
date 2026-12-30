@@ -83,5 +83,13 @@ function xmldb_local_abcld_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026123005, 'local', 'abcld');
     }
+    if ($oldversion < 2026123008) {
+        // Verbs are now chosen one by one for each learning type, not by Bloom level.
+        foreach (\local_abcld\types::ALL as $type) {
+            unset_config('levels_' . $type, 'local_abcld');
+        }
+        upgrade_plugin_savepoint(true, 2026123008, 'local', 'abcld');
+    }
+
     return true;
 }

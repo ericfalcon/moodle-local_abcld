@@ -49,15 +49,11 @@ if ($hassiteconfig) {
                 array_fill_keys($default, 1), $modules));
         }
 
-        $levels = [];
-        foreach (\local_abcld\bloom::LEVELS as $level) {
-            $levels[$level] = get_string('bloom_' . $level, 'local_abcld');
-        }
         foreach (\local_abcld\types::get_names() as $type => $typename) {
-            $settings->add(new admin_setting_configmulticheckbox('local_abcld/levels_' . $type,
-                get_string('typelevels', 'local_abcld', $typename),
-                get_string('typelevels_desc', 'local_abcld'),
-                array_fill_keys(\local_abcld\bloom::SUITED[$type], 1), $levels));
+            $settings->add(new admin_setting_configtextarea('local_abcld/verbs_' . $type,
+                get_string('typeverbs', 'local_abcld', $typename),
+                get_string('typeverbs_desc', 'local_abcld', get_string('verbs_' . $type, 'local_abcld')),
+                '', PARAM_TEXT, 60, 2));
         }
     }
 }

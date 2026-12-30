@@ -301,17 +301,20 @@ final class course_generator_test extends \advanced_testcase {
     }
 
     /**
-     * Each learning type puts forward its Bloom levels, as set on the site.
+     * Each learning type puts forward its verbs, as set on the site.
      *
      * @covers \local_abcld\bloom
      */
-    public function test_levels_by_type(): void {
+    public function test_verbs_by_type(): void {
         $this->resetAfterTest();
-        unset_config('levels_production', 'local_abcld');
-        $this->assertSame(['evaluate', 'create'], bloom::suited('production'));
-        set_config('levels_production', 'create,apply', 'local_abcld');
-        $this->assertSame(['apply', 'create'], bloom::suited('production'));
-        set_config('levels_production', '', 'local_abcld');
-        $this->assertSame([], bloom::suited('production'));
+        set_config('verbs_production', '', 'local_abcld');
+        $all = array_merge(...array_values(array_map('array_values', array_values(bloom::options()))));
+        foreach (types::ALL as $type) {
+            // Every default verb belongs to a Bloom level.
+            $this->assertNotEmpty(bloom::suited($type));
+            $this->assertSame([], array_diff(bloom::suited($type), $all));
+        }
+        set_config('verbs_production', "Film, Write\nWrite,, Record", 'local_abcld');
+        $this->assertSame(['Film', 'Write', 'Record'], bloom::suited('production'));
     }
 }

@@ -31,25 +31,25 @@ class bloom {
     /** @var string[] The six cognitive processes, from the simplest to the most complex. */
     const LEVELS = ['remember', 'understand', 'apply', 'analyse', 'evaluate', 'create'];
 
-    /** @var string[][] Usual levels of each learning type: the default of the site setting. */
-    const SUITED = [
-        'acquisition' => ['remember', 'understand'],
-        'investigation' => ['understand', 'analyse', 'evaluate'],
-        'collaboration' => ['apply', 'analyse', 'create'],
-        'discussion' => ['understand', 'evaluate'],
-        'practice' => ['apply', 'analyse'],
-        'production' => ['evaluate', 'create'],
-    ];
-
     /**
-     * Levels suited to a learning type.
+     * Verbs put forward for a learning type: the site setting, else the list of the language pack.
      *
      * @param string $type
-     * @return string[] Level keys, from the simplest to the most complex.
+     * @return string[]
      */
     public static function suited(string $type): array {
-        $setting = get_config('local_abcld', 'levels_' . $type);
-        return $setting === false ? self::SUITED[$type] : array_values(array_intersect(self::LEVELS, explode(',', $setting)));
+        $verbs = trim((string) get_config('local_abcld', 'verbs_' . $type));
+        return self::split($verbs !== '' ? $verbs : get_string('verbs_' . $type, 'local_abcld'));
+    }
+
+    /**
+     * Read a list of verbs separated by commas or lines.
+     *
+     * @param string $list
+     * @return string[]
+     */
+    protected static function split(string $list): array {
+        return array_values(array_unique(array_filter(array_map('trim', preg_split('/[,;\n]+/', $list)), 'strlen')));
     }
 
     /**
@@ -60,29 +60,26 @@ class bloom {
     public static function options(): array {
         $groups = [get_string('bloomchoose', 'local_abcld') => ['' => get_string('bloomnone', 'local_abcld')]];
         foreach (self::LEVELS as $index => $level) {
-            $verbs = array_filter(array_map('trim', explode(',', get_string('bloom_' . $level . '_verbs', 'local_abcld'))));
+            $verbs = self::split(get_string('bloom_' . $level . '_verbs', 'local_abcld'));
             $groups[($index + 1) . '. ' . get_string('bloom_' . $level, 'local_abcld')] = array_combine($verbs, $verbs);
         }
         return $groups;
     }
 
     /**
-     * Script listing first the levels suited to the selected learning type, and putting
-     * the chosen verb at the start of the objective: a verb of the list already there is
-     * replaced, other text is kept.
+     * Script listing first the verbs suited to the selected learning type, each with its
+     * Bloom level, and putting the chosen verb at the start of the objective: a verb of
+     * the list already there is replaced, other text is kept.
      *
      * @return string
      */
     public static function javascript(): string {
         $suited = [];
         foreach (types::ALL as $type) {
-            // Position of each level in the menu, after the "choose a verb" group.
-            $suited[$type] = array_map(function ($level) {
-                return array_search($level, self::LEVELS) + 1;
-            }, self::suited($type));
+            $suited[$type] = self::suited($type);
         }
         $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-        return '(function(suited) {
+        return '(function(suited, heading) {
     const list = document.getElementById("id_bloomverb");
     const field = document.getElementById("id_objective");
     const type = document.getElementById("id_type");
@@ -90,23 +87,43 @@ class bloom {
         return;
     }
     const groups = [...list.querySelectorAll("optgroup")];
-    const labels = groups.map(g => g.label);
+    const levels = groups.slice(1).map(g => ({group: g, name: g.label.replace(/^\d+\.\s*/, ""), options: [...g.children]}));
+    const known = new Map();
+    levels.forEach(l => l.options.forEach(o => known.set(o.value, {option: o, level: l.name})));
+    const best = document.createElement("optgroup");
+    best.label = heading;
+    let custom = [];
     const update = () => {
         const chosen = list.value;
-        const good = suited[type.value] || [];
-        groups.forEach((g, i) => g.label = good.includes(i) ? "★ " + labels[i] : labels[i]);
-        const rank = i => i === 0 ? 0 : (good.includes(i) ? 1 : 2);
-        groups.map((g, i) => i).sort((a, b) => rank(a) - rank(b) || a - b).forEach(i => list.appendChild(groups[i]));
+        custom.forEach(o => o.remove());
+        custom = [];
+        best.replaceChildren();
+        levels.forEach(l => {
+            l.options.forEach(o => o.textContent = o.value);
+            l.group.replaceChildren(...l.options);
+        });
+        (suited[type.value] || []).forEach(verb => {
+            const entry = known.get(verb);
+            const option = entry ? entry.option : new Option(verb, verb);
+            if (entry) {
+                option.textContent = verb + " (" + entry.level + ")";
+            } else {
+                custom.push(option);
+            }
+            best.appendChild(option);
+        });
+        list.insertBefore(best, groups[1] || null);
+        best.hidden = !best.children.length;
         list.value = chosen;
     };
     type.addEventListener("change", update);
     update();
-    const verbs = [...list.options].map(o => o.value).filter(Boolean).sort((a, b) => b.length - a.length);
     list.addEventListener("change", () => {
         const verb = list.value;
         if (!verb) {
             return;
         }
+        const verbs = [...list.options].map(o => o.value).filter(Boolean).sort((a, b) => b.length - a.length);
         let rest = field.value.trim();
         const old = verbs.find(v => rest.toLowerCase() === v.toLowerCase()
             || rest.toLowerCase().startsWith(v.toLowerCase() + " "));
@@ -118,6 +135,6 @@ class bloom {
         field.value = verb + " " + rest;
         field.focus();
     });
-})(' . json_encode($suited, $flags) . ');';
+})(' . json_encode($suited, $flags) . ', ' . json_encode(get_string('verbssuited', 'local_abcld'), $flags) . ');';
     }
 }

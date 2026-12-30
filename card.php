@@ -87,6 +87,7 @@ if ($data = $form->get_data()) {
 }
 
 $PAGE->requires->js_amd_inline(\local_abcld\bloom::javascript());
+$PAGE->requires->js_amd_inline(\local_abcld\activities::javascript(\local_abcld\activities::options($course)));
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string($cardid ? 'editcard' : 'addcard', 'local_abcld'));

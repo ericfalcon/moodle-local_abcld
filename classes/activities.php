@@ -36,6 +36,108 @@ class activities {
         'production' => ['assign', 'workshop', 'forum'],
     ];
 
+    /** @var string[][] Usual modules of each learning type: the default of the site setting. */
+    const SUITED = [
+        'acquisition' => ['page', 'book', 'resource', 'url', 'folder', 'label', 'lesson', 'h5pactivity', 'imscp', 'scorm'],
+        'investigation' => ['page', 'url', 'forum', 'data', 'lesson', 'feedback', 'survey', 'label'],
+        'collaboration' => ['wiki', 'glossary', 'forum', 'data', 'workshop'],
+        'discussion' => ['forum', 'chat', 'choice', 'bigbluebuttonbn'],
+        'practice' => ['quiz', 'assign', 'lesson', 'h5pactivity', 'scorm', 'choice', 'feedback', 'lti'],
+        'production' => ['assign', 'workshop', 'forum', 'wiki', 'data', 'glossary'],
+    ];
+
+    /** @var string[][] For other plugins, the types matching the purpose they declare to Moodle. */
+    const PURPOSES = [
+        'content' => ['acquisition'],
+        'interactivecontent' => ['acquisition', 'practice'],
+        'assessment' => ['practice', 'production'],
+        'collaboration' => ['collaboration', 'investigation'],
+        'communication' => ['discussion'],
+    ];
+
+    /**
+     * Modules proposed for a learning type when the site has not chosen.
+     *
+     * @param string $type
+     * @param string[] $modules Installed module names.
+     * @return string[]
+     */
+    public static function default_suited(string $type, array $modules): array {
+        global $CFG;
+        require_once($CFG->libdir . '/moodlelib.php');
+        $known = array_unique(array_merge(...array_values(self::SUITED)));
+        $suited = [];
+        foreach ($modules as $name) {
+            if (in_array($name, $known, true)) {
+                $match = in_array($name, self::SUITED[$type], true);
+            } else {
+                $purpose = defined('FEATURE_MOD_PURPOSE') ? plugin_supports('mod', $name, FEATURE_MOD_PURPOSE) : null;
+                $match = in_array($type, self::PURPOSES[$purpose] ?? [], true);
+            }
+            if ($match) {
+                $suited[] = $name;
+            }
+        }
+        return $suited;
+    }
+
+    /**
+     * Available modules that suit a learning type.
+     *
+     * @param string $type
+     * @param string[] $options Result of options().
+     * @return string[] Module names, in the order of the options.
+     */
+    public static function suited(string $type, array $options): array {
+        $setting = get_config('local_abcld', 'activities_' . $type);
+        $names = array_keys($options);
+        if ($setting === false) {
+            return self::default_suited($type, $names);
+        }
+        // Modules installed since the setting was saved are still proposed by their purpose.
+        $known = (string) get_config('local_abcld', 'knownmodules');
+        $new = $known === '' ? [] : array_diff($names, explode(',', $known));
+        $chosen = array_merge(explode(',', $setting), self::default_suited($type, $new));
+        return array_values(array_intersect($names, $chosen));
+    }
+
+    /**
+     * Script listing first, in the activity menu, the modules suited to the selected learning type.
+     *
+     * @param string[] $options Result of options().
+     * @return string
+     */
+    public static function javascript(array $options): string {
+        $suited = [];
+        foreach (types::ALL as $type) {
+            $suited[$type] = self::suited($type, $options);
+        }
+        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        $labels = [get_string('activitysuited', 'local_abcld'), get_string('activityother', 'local_abcld')];
+        return '(function(suited, labels) {
+    const type = document.getElementById("id_type");
+    const list = document.getElementById("id_activity");
+    if (!type || !list) {
+        return;
+    }
+    const all = [...list.options];
+    const update = () => {
+        const chosen = list.value;
+        const good = suited[type.value] || [];
+        const groups = labels.map(label => {
+            const group = document.createElement("optgroup");
+            group.label = label;
+            return group;
+        });
+        all.filter(o => o.value).forEach(o => groups[good.includes(o.value) ? 0 : 1].appendChild(o));
+        list.replaceChildren(all.find(o => !o.value), ...groups.filter(g => g.children.length));
+        list.value = chosen;
+    };
+    type.addEventListener("change", update);
+    update();
+})(' . json_encode($suited, $flags) . ', ' . json_encode($labels, $flags) . ');';
+    }
+
     /**
      * Modules the current user can add to the course page: installed, enabled and allowed.
      *
@@ -73,11 +175,10 @@ class activities {
         if ($chosen !== '') {
             return isset($options[$chosen]) ? $chosen : '';
         }
-        foreach (self::PREFERRED[$card->type] as $name) {
-            if (isset($options[$name])) {
-                return $name;
-            }
-        }
-        return '';
+        // A usual module the site keeps for this type, else any it keeps, else a usual one.
+        $preferred = array_values(array_intersect(self::PREFERRED[$card->type], array_keys($options)));
+        $suited = self::suited($card->type, $options);
+        $candidates = array_merge(array_intersect($preferred, $suited), $suited, $preferred);
+        return $candidates ? reset($candidates) : '';
     }
 }

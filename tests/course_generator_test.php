@@ -270,4 +270,48 @@ final class course_generator_test extends \advanced_testcase {
         $this->assertSame(0, outcomes::sync_card($course, $id));
         $this->assertEquals(0, $DB->count_records('grade_outcomes', ['courseid' => $course->id]));
     }
+
+    /**
+     * Each learning type proposes its activities, as set on the site.
+     *
+     * @covers \local_abcld\activities
+     */
+    public function test_activities_by_type(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $options = activities::options($this->getDataGenerator()->create_course());
+        unset_config('activities_practice', 'local_abcld');
+        $practice = activities::suited('practice', $options);
+        $this->assertContains('quiz', $practice);
+        $this->assertNotContains('wiki', $practice);
+
+        // The site setting wins, for the menu and for the automatic choice.
+        set_config('activities_practice', 'wiki,nothere', 'local_abcld');
+        unset_config('knownmodules', 'local_abcld');
+        $this->assertSame(['wiki'], activities::suited('practice', $options));
+        $card = (object) ['type' => 'practice', 'activity' => ''];
+        $this->assertSame('wiki', activities::for_card($card, $options));
+        set_config('activities_practice', '', 'local_abcld');
+        $this->assertSame([], activities::suited('practice', $options));
+        $this->assertSame('assign', activities::for_card($card, $options));
+
+        // A module installed after the setting was saved is still proposed.
+        set_config('knownmodules', implode(',', array_diff(array_keys($options), ['quiz'])), 'local_abcld');
+        $this->assertSame(['quiz'], activities::suited('practice', $options));
+    }
+
+    /**
+     * Each learning type puts forward its Bloom levels, as set on the site.
+     *
+     * @covers \local_abcld\bloom
+     */
+    public function test_levels_by_type(): void {
+        $this->resetAfterTest();
+        unset_config('levels_production', 'local_abcld');
+        $this->assertSame(['evaluate', 'create'], bloom::suited('production'));
+        set_config('levels_production', 'create,apply', 'local_abcld');
+        $this->assertSame(['apply', 'create'], bloom::suited('production'));
+        set_config('levels_production', '', 'local_abcld');
+        $this->assertSame([], bloom::suited('production'));
+    }
 }

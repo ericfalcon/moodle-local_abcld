@@ -31,6 +31,27 @@ class bloom {
     /** @var string[] The six cognitive processes, from the simplest to the most complex. */
     const LEVELS = ['remember', 'understand', 'apply', 'analyse', 'evaluate', 'create'];
 
+    /** @var string[][] Usual levels of each learning type: the default of the site setting. */
+    const SUITED = [
+        'acquisition' => ['remember', 'understand'],
+        'investigation' => ['understand', 'analyse', 'evaluate'],
+        'collaboration' => ['apply', 'analyse', 'create'],
+        'discussion' => ['understand', 'evaluate'],
+        'practice' => ['apply', 'analyse'],
+        'production' => ['evaluate', 'create'],
+    ];
+
+    /**
+     * Levels suited to a learning type.
+     *
+     * @param string $type
+     * @return string[] Level keys, from the simplest to the most complex.
+     */
+    public static function suited(string $type): array {
+        $setting = get_config('local_abcld', 'levels_' . $type);
+        return $setting === false ? self::SUITED[$type] : array_values(array_intersect(self::LEVELS, explode(',', $setting)));
+    }
+
     /**
      * Verbs grouped by level, in the shape a "selectgroups" form element expects.
      *
@@ -46,37 +67,57 @@ class bloom {
     }
 
     /**
-     * Script putting the chosen verb at the start of the objective.
-     * A verb of the list already there is replaced; other text is kept.
+     * Script listing first the levels suited to the selected learning type, and putting
+     * the chosen verb at the start of the objective: a verb of the list already there is
+     * replaced, other text is kept.
      *
      * @return string
      */
     public static function javascript(): string {
-        return <<<'JS'
-(function() {
-    const list = document.getElementById('id_bloomverb');
-    const field = document.getElementById('id_objective');
-    if (!list || !field) {
+        $suited = [];
+        foreach (types::ALL as $type) {
+            // Position of each level in the menu, after the "choose a verb" group.
+            $suited[$type] = array_map(function ($level) {
+                return array_search($level, self::LEVELS) + 1;
+            }, self::suited($type));
+        }
+        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+        return '(function(suited) {
+    const list = document.getElementById("id_bloomverb");
+    const field = document.getElementById("id_objective");
+    const type = document.getElementById("id_type");
+    if (!list || !field || !type) {
         return;
     }
+    const groups = [...list.querySelectorAll("optgroup")];
+    const labels = groups.map(g => g.label);
+    const update = () => {
+        const chosen = list.value;
+        const good = suited[type.value] || [];
+        groups.forEach((g, i) => g.label = good.includes(i) ? "★ " + labels[i] : labels[i]);
+        const rank = i => i === 0 ? 0 : (good.includes(i) ? 1 : 2);
+        groups.map((g, i) => i).sort((a, b) => rank(a) - rank(b) || a - b).forEach(i => list.appendChild(groups[i]));
+        list.value = chosen;
+    };
+    type.addEventListener("change", update);
+    update();
     const verbs = [...list.options].map(o => o.value).filter(Boolean).sort((a, b) => b.length - a.length);
-    list.addEventListener('change', () => {
+    list.addEventListener("change", () => {
         const verb = list.value;
         if (!verb) {
             return;
         }
         let rest = field.value.trim();
         const old = verbs.find(v => rest.toLowerCase() === v.toLowerCase()
-            || rest.toLowerCase().startsWith(v.toLowerCase() + ' '));
+            || rest.toLowerCase().startsWith(v.toLowerCase() + " "));
         if (old) {
             rest = rest.slice(old.length).trim();
         } else if (/^\p{Lu}\p{Ll}/u.test(rest)) {
             rest = rest.charAt(0).toLowerCase() + rest.slice(1);
         }
-        field.value = verb + ' ' + rest;
+        field.value = verb + " " + rest;
         field.focus();
     });
-})();
-JS;
+})(' . json_encode($suited, $flags) . ');';
     }
 }

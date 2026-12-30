@@ -61,6 +61,18 @@ if ($action === 'delete' && $cardid) {
     exit;
 }
 
+if ($action === 'pull') {
+    require_capability('local/abcld:manage', $context);
+    require_sesskey();
+    $added = \local_abcld\course_importer::import($course, $design);
+    redirect(
+        $url,
+        get_string($added ? 'pulled' : 'pullednone', 'local_abcld', $added),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
+}
+
 if ($action === 'generate') {
     require_capability('local/abcld:manage', $context);
     if (!\local_abcld\manager::uses_sections($course)) {

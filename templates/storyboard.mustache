@@ -26,6 +26,7 @@
         "addunitlabel": "Add a week",
         "courseid": 2,
         "importurl": "#",
+        "pullurl": "#",
         "exports": [{"label": "PDF", "url": "#"}],
         "hascards": true,
         "totalminutes": 90,
@@ -58,6 +59,7 @@
     <p>
         <a class="btn btn-primary" href="{{addurl}}">{{#str}} addcard, local_abcld {{/str}}</a>
         {{#hascards}}{{#cangenerate}}<a class="btn btn-secondary" href="{{generateurl}}">{{#str}} generate, local_abcld {{/str}}</a>{{/cangenerate}}{{/hascards}}
+        {{#cangenerate}}<a class="btn btn-outline-secondary" href="{{pullurl}}">{{#str}} pull, local_abcld {{/str}}</a>{{/cangenerate}}
         <a class="btn btn-outline-secondary" href="{{importurl}}">{{#str}} import, local_abcld {{/str}}</a>
     </p>
     {{/canmanage}}

@@ -9,6 +9,7 @@ Storyboard a course with the ABC Learning Design method, then build the course f
 - **Storyboard**: activity cards placed on the sections or weeks of the course, with the six learning types
   (acquisition, collaboration, discussion, investigation, practice, production), modality, duration and
   learning objective. Drag and drop between columns, or arrow buttons usable with a keyboard or a finger.
+- **Existing courses**: the activities and resources already in the sections become cards, linked to them.
 - **Subsections**: each subsection has its own column, after its section (Moodle 4.5 and later).
 - **Analysis**: balance of learning types and modalities, advice, chart of types over time.
 - **Course generation**: missing sections and one hidden activity per card, chosen among the activities installed

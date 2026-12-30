@@ -215,6 +215,10 @@ class storyboard implements \renderable, \templatable {
             }, ['pdf', 'csv', 'json']),
             'canmanage' => $this->canmanage,
             'cangenerate' => $this->canmanage && manager::uses_sections($this->course),
+            'pullurl' => (new \moodle_url(
+                '/local/abcld/index.php',
+                ['courseid' => $courseid, 'action' => 'pull', 'sesskey' => sesskey()]
+            ))->out(false),
             'addunitlabel' => get_string(manager::uses_weeks($this->course) ? 'addweek' : 'addsection', 'local_abcld'),
             'hascards' => !empty($this->cards),
             'totalminutes' => $stats['total'],

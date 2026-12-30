@@ -373,4 +373,37 @@ final class course_generator_test extends \advanced_testcase {
             $this->assertEquals($columns[$column]->id, $DB->get_field('course_modules', 'section', ['id' => $card->cmid]));
         }
     }
+
+    /**
+     * The activities already in the course become cards, once, and are not created again.
+     *
+     * @covers \local_abcld\course_importer
+     */
+    public function test_import_existing_activities(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 2]);
+        $generator = $this->getDataGenerator();
+        // The general section and text blocks are left alone.
+        $generator->create_module('forum', ['course' => $course->id, 'section' => 0]);
+        $generator->create_module('label', ['course' => $course->id, 'section' => 1]);
+        $page = $generator->create_module('page', ['course' => $course->id, 'section' => 1, 'name' => 'Read me']);
+        $quiz = $generator->create_module('quiz', ['course' => $course->id, 'section' => 2, 'name' => 'Check']);
+        $design = manager::get_design($course);
+
+        $this->assertSame(2, course_importer::import($course, $design));
+        $cards = manager::get_course_cards($course, $design);
+        $this->assertSame(['Read me', 'Check'], array_column($cards, 'title'));
+        $this->assertSame(['acquisition', 'practice'], array_column($cards, 'type'));
+        $this->assertEquals([1, 2], array_column($cards, 'week'));
+        $this->assertEquals([$page->cmid, $quiz->cmid], array_column($cards, 'cmid'));
+
+        // Again: nothing new, and generating does not duplicate the activities.
+        $this->assertSame(0, course_importer::import($course, $design));
+        $before = $DB->count_records('course_modules', ['course' => $course->id]);
+        $result = course_generator::generate($course, $design);
+        $this->assertSame(2, $result['skipped']);
+        $this->assertEquals($before, $DB->count_records('course_modules', ['course' => $course->id]));
+    }
 }

@@ -87,7 +87,7 @@ const sortVerbs = (type, data) => {
         (data.suited[type.value] || []).forEach(verb => {
             const entry = known.get(verb);
             const option = entry ? entry.option : new Option(verb, verb);
-            if (entry) {
+            if (entry && entry.level !== verb) {
                 option.textContent = `${verb} (${entry.level})`;
             }
             best.appendChild(option);

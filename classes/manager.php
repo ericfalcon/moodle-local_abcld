@@ -96,7 +96,7 @@ class manager {
         foreach ($modinfo->get_section_info_all() as $section) {
             if (empty($section->component)) {
                 $regular[] = $section;
-            } else if ($section->component === 'mod_subsection') {
+            } else if (($section->component ?? '') === 'mod_subsection') {
                 $subsections[$section->itemid] = $section;
             }
         }
@@ -146,7 +146,7 @@ class manager {
         global $CFG;
         require_once($CFG->dirroot . '/course/lib.php');
         $name = get_section_name($course, $section);
-        if ($section->component !== 'mod_subsection') {
+        if (($section->component ?? '') !== 'mod_subsection') {
             return $name;
         }
         $modinfo = get_fast_modinfo($course);

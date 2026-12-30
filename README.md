@@ -14,7 +14,7 @@ Storyboard de cours selon la méthode ABC Learning Design, et création de la st
 Moodle 4.3 ou plus récent. Le dossier doit s'appeler `abcld` :
 
 ```bash
-git clone https://github.com/ericfalcon/moodle_local-abc.git local/abcld
+git clone https://github.com/ericfalcon/moodle_local_abcld.git local/abcld
 ```
 
 ```bash

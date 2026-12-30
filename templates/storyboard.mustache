@@ -39,9 +39,9 @@
         "legend": [{"key": "acquisition", "name": "Acquisition", "description": "Reading, watching, listening", "minutes": 60, "percent": 67}],
         "weeks": [{"number": 1, "label": "Week 1", "totalminutes": 90, "addurl": "#", "hascards": true,
             "cards": [{"id": 1, "title": "Watch the intro video", "description": "10 min video", "hasdescription": true,
-                "type": "acquisition", "typename": "Acquisition", "activityname": "Page", "modalityname": "Asynchronous", "hasobjective": true, "objective": "Understand the basics", "duration": 60, "editurl": "#", "deleteurl": "#"}]}],
+                "type": "acquisition", "typename": "Acquisition", "activityname": "Page", "modalityname": "Asynchronous", "hasobjective": true, "objective": "Understand the basics", "duration": 60, "editurl": "#", "deleteurl": "#", "editlabel": "Edit: Watch the intro video", "deletelabel": "Delete: Watch the intro video", "moveup": "Move up", "movedown": "Move down", "moveprevious": "Move to the previous column", "movenext": "Move to the next column"}]}],
         "chart": [{"label": "Week 1", "totalminutes": 90, "width": 100,
-            "segments": [{"type": "acquisition", "title": "Acquisition: 60 min", "grow": 60}]}]
+            "detail": "Acquisition: 60 min", "segments": [{"type": "acquisition", "title": "Acquisition: 60 min", "grow": 60}]}]
     }
 }}
 <div class="local-abcld" data-region="abcld" data-courseid="{{courseid}}" data-canmanage="{{#canmanage}}1{{/canmanage}}{{^canmanage}}0{{/canmanage}}">
@@ -72,10 +72,10 @@
     <div class="alert alert-info">{{#str}} nocards, local_abcld {{/str}}</div>
     {{/hascards}}
 
-    <div class="abcld-board d-flex flex-nowrap">
+    <div class="abcld-board d-flex flex-nowrap" role="region" tabindex="0" aria-label="{{#str}} boardlabel, local_abcld {{/str}}">
         {{#weeks}}
         <div class="abcld-week mr-3">
-            <h4 class="abcld-week-title">{{label}} <small class="text-muted">{{totalminutes}} {{#str}} minutes, local_abcld {{/str}}</small></h4>
+            <h3 class="abcld-week-title h4">{{label}} <small class="text-muted">{{totalminutes}} {{#str}} minutes, local_abcld {{/str}}</small></h3>
             {{#name}}<div class="font-weight-bold mb-2">{{name}}</div>{{/name}}
             <div class="abcld-cards" data-region="abcld-cards" data-week="{{number}}">
             {{#cards}}
@@ -87,8 +87,14 @@
                 {{#hasdescription}}<div class="abcld-card-desc">{{description}}</div>{{/hasdescription}}
                 {{#canmanage}}
                 <div class="abcld-card-actions">
-                    <a href="{{editurl}}">{{#str}} edit, core {{/str}}</a> ·
-                    <a href="{{deleteurl}}">{{#str}} delete, core {{/str}}</a>
+                    <a href="{{editurl}}" aria-label="{{editlabel}}">{{#str}} edit, core {{/str}}</a> ·
+                    <a href="{{deleteurl}}" aria-label="{{deletelabel}}">{{#str}} delete, core {{/str}}</a>
+                </div>
+                <div class="abcld-card-moves">
+                    <button type="button" class="abcld-move" data-move="previous" aria-label="{{moveprevious}}" title="{{moveprevious}}"><span aria-hidden="true">←</span></button>
+                    <button type="button" class="abcld-move" data-move="up" aria-label="{{moveup}}" title="{{moveup}}"><span aria-hidden="true">↑</span></button>
+                    <button type="button" class="abcld-move" data-move="down" aria-label="{{movedown}}" title="{{movedown}}"><span aria-hidden="true">↓</span></button>
+                    <button type="button" class="abcld-move" data-move="next" aria-label="{{movenext}}" title="{{movenext}}"><span aria-hidden="true">→</span></button>
                 </div>
                 {{/canmanage}}
             </div>
@@ -127,9 +133,10 @@
         <div class="abcld-chart-row d-flex align-items-center mb-1">
             <div class="abcld-chart-label">{{label}}</div>
             <div class="abcld-chart-track flex-grow-1">
-                <div class="abcld-chart-bar d-flex" style="width: {{width}}%">
+                <div class="abcld-chart-bar d-flex" style="width: {{width}}%" aria-hidden="true">
                     {{#segments}}<div class="abcld-type-{{type}}" style="flex: {{grow}} 1 0" title="{{title}}"></div>{{/segments}}
                 </div>
+                <div class="abcld-chart-detail text-muted">{{detail}}</div>
             </div>
             <div class="abcld-chart-total">{{totalminutes}}</div>
         </div>

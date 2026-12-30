@@ -128,7 +128,14 @@ class storyboard implements \renderable, \templatable {
         for ($week = 1; $week <= $maxweek; $week++) {
             $cards = [];
             foreach ($bycards[$week] ?? [] as $card) {
+                $plain = format_string($card->title, true, ['escape' => false]);
                 $cards[] = [
+                    'editlabel' => get_string('editnamed', 'local_abcld', $plain),
+                    'deletelabel' => get_string('deletenamed', 'local_abcld', $plain),
+                    'moveup' => get_string('moveup', 'local_abcld', $plain),
+                    'movedown' => get_string('movedown', 'local_abcld', $plain),
+                    'moveprevious' => get_string('moveprevious', 'local_abcld', $plain),
+                    'movenext' => get_string('movenext', 'local_abcld', $plain),
                     'id' => $card->id,
                     'title' => format_string($card->title),
                     'description' => s($card->description),
@@ -183,6 +190,7 @@ class storyboard implements \renderable, \templatable {
                 'totalminutes' => $weektotal,
                 'width' => $maxweektotal ? round(100 * $weektotal / $maxweektotal, 1) : 0,
                 'segments' => $segments,
+                'detail' => implode(' · ', array_column($segments, 'title')),
             ];
         }
 

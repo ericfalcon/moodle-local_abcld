@@ -1,32 +1,70 @@
 /* ABC Learning Design storyboard. Colours follow one hue per learning type. */
+.local-abcld {
+    --abcld-text: #1a202c;
+}
+
+[data-bs-theme="dark"] .local-abcld {
+    --abcld-text: #f1f3f5;
+}
+
 .local-abcld .abcld-type-acquisition {
-    background: #cfe3f7;
-    border-left-color: #2b6cb0;
+    --abcld-bg: #cfe3f7;
+    --abcld-hue: #2b6cb0;
+}
+
+[data-bs-theme="dark"] .local-abcld .abcld-type-acquisition {
+    --abcld-bg: #16314d;
+    --abcld-hue: #6fb1f0;
 }
 
 .local-abcld .abcld-type-collaboration {
-    background: #d9f0d2;
-    border-left-color: #2f855a;
+    --abcld-bg: #d9f0d2;
+    --abcld-hue: #276e49;
+}
+
+[data-bs-theme="dark"] .local-abcld .abcld-type-collaboration {
+    --abcld-bg: #17392a;
+    --abcld-hue: #62cf90;
 }
 
 .local-abcld .abcld-type-discussion {
-    background: #fde4c8;
-    border-left-color: #c05621;
+    --abcld-bg: #fde4c8;
+    --abcld-hue: #a84a1b;
+}
+
+[data-bs-theme="dark"] .local-abcld .abcld-type-discussion {
+    --abcld-bg: #46290f;
+    --abcld-hue: #f49d63;
 }
 
 .local-abcld .abcld-type-investigation {
-    background: #e6d9f5;
-    border-left-color: #6b46c1;
+    --abcld-bg: #e6d9f5;
+    --abcld-hue: #6b46c1;
+}
+
+[data-bs-theme="dark"] .local-abcld .abcld-type-investigation {
+    --abcld-bg: #2e2350;
+    --abcld-hue: #b39af5;
 }
 
 .local-abcld .abcld-type-practice {
-    background: #fbd5d5;
-    border-left-color: #c53030;
+    --abcld-bg: #fbd5d5;
+    --abcld-hue: #b92a2a;
+}
+
+[data-bs-theme="dark"] .local-abcld .abcld-type-practice {
+    --abcld-bg: #4a1f1f;
+    --abcld-hue: #f58a8a;
 }
 
 .local-abcld .abcld-type-production {
-    background: #fff3b8;
-    border-left-color: #b7791f;
+    --abcld-bg: #fff3b8;
+    --abcld-hue: #8a5a10;
+}
+
+[data-bs-theme="dark"] .local-abcld .abcld-type-production {
+    --abcld-bg: #3d3210;
+    --abcld-hue: #e6bb4d;
 }
 
 .local-abcld .abcld-board {
@@ -46,10 +84,11 @@
 
 .local-abcld .abcld-card,
 .local-abcld .abcld-legend-item {
-    border-left: 6px solid;
+    background: var(--abcld-bg);
+    border-left: 6px solid var(--abcld-hue);
     border-radius: 4px;
     padding: .5rem .75rem;
-    color: #1a202c;
+    color: var(--abcld-text);
 }
 
 .local-abcld .abcld-card-type {
@@ -93,7 +132,12 @@
 }
 
 .local-abcld .abcld-chart-bar > div {
-    border-left-width: 0;
+    background: var(--abcld-hue);
+    margin-right: 2px;
+}
+
+.local-abcld .abcld-chart-detail {
+    font-size: .8rem;
 }
 
 .local-abcld[data-canmanage="1"] .abcld-card {
@@ -122,5 +166,35 @@
 .local-abcld .abcld-card-activity {
     font-size: .8rem;
     font-weight: 600;
-    opacity: .75;
+}
+
+.local-abcld .abcld-board:focus-visible {
+    outline: 2px solid currentColor;
+}
+
+.local-abcld .abcld-card-actions a {
+    display: inline-block;
+    min-height: 24px;
+    padding: 0 .25rem;
+    color: inherit;
+    text-decoration: underline;
+}
+
+.local-abcld .abcld-card-moves {
+    display: flex;
+    gap: .25rem;
+    margin-top: .25rem;
+}
+
+.local-abcld .abcld-move {
+    min-width: 32px;
+    min-height: 32px;
+    border: 1px solid var(--abcld-hue);
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+}
+
+.local-abcld .abcld-move:disabled {
+    opacity: .35;
 }

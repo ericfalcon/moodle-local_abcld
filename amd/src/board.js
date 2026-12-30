@@ -42,7 +42,50 @@ const getCardAfter = (zone, y) => {
 };
 
 /**
- * Initialise drag and drop on the storyboard.
+ * Save the new place of a card, then reload the storyboard.
+ *
+ * @param {number} courseid
+ * @param {HTMLElement} card
+ * @param {HTMLElement} zone Target column.
+ * @param {number} position Position in that column.
+ * @returns {Promise}
+ */
+const save = (courseid, card, zone, position) => Ajax.call([{
+    methodname: 'local_abcld_move_card',
+    args: {
+        courseid: courseid,
+        cardid: parseInt(card.dataset.cardid, 10),
+        week: parseInt(zone.dataset.week, 10),
+        position: position,
+    },
+}])[0].then(() => window.location.reload()).catch(Notification.exception);
+
+/**
+ * Where a move button would take its card: the keyboard and touch alternative to dragging.
+ *
+ * @param {HTMLElement} root
+ * @param {HTMLElement} button
+ * @returns {Object|null} Card, target column and position, or null if the card cannot go that way.
+ */
+const target = (root, button) => {
+    const card = button.closest('.abcld-card');
+    const zone = card.closest('[data-region="abcld-cards"]');
+    const zones = [...root.querySelectorAll('[data-region="abcld-cards"]')];
+    const cards = [...zone.querySelectorAll('.abcld-card')];
+    const index = cards.indexOf(card);
+    const direction = button.dataset.move;
+    if (direction === 'up') {
+        return index > 0 ? {card, zone, position: index - 1} : null;
+    }
+    if (direction === 'down') {
+        return index < cards.length - 1 ? {card, zone, position: index + 1} : null;
+    }
+    const other = zones[zones.indexOf(zone) + (direction === 'next' ? 1 : -1)];
+    return other ? {card, zone: other, position: other.querySelectorAll('.abcld-card').length} : null;
+};
+
+/**
+ * Initialise the move buttons and drag and drop on the storyboard.
  */
 export const init = () => {
     const root = document.querySelector('[data-region="abcld"]');
@@ -50,6 +93,35 @@ export const init = () => {
         return;
     }
     const courseid = parseInt(root.dataset.courseid, 10);
+
+    root.querySelectorAll('.abcld-move').forEach(button => {
+        button.disabled = !target(root, button);
+    });
+
+    // After a move, give the focus back to the button used, or to another one of the same card.
+    const last = JSON.parse(window.sessionStorage.getItem('local_abcld_focus') || 'null');
+    window.sessionStorage.removeItem('local_abcld_focus');
+    if (last) {
+        const card = root.querySelector(`.abcld-card[data-cardid="${parseInt(last.cardid, 10)}"]`);
+        if (card) {
+            const buttons = [...card.querySelectorAll('.abcld-move')];
+            const button = buttons.find(b => b.dataset.move === last.move && !b.disabled) || buttons.find(b => !b.disabled);
+            if (button) {
+                button.focus();
+            }
+        }
+    }
+
+    root.addEventListener('click', e => {
+        const button = e.target.closest('.abcld-move');
+        const move = button && target(root, button);
+        if (!move) {
+            return;
+        }
+        window.sessionStorage.setItem('local_abcld_focus',
+            JSON.stringify({cardid: move.card.dataset.cardid, move: button.dataset.move}));
+        save(courseid, move.card, move.zone, move.position);
+    });
 
     root.addEventListener('dragstart', e => {
         const card = e.target.closest('.abcld-card');
@@ -87,16 +159,6 @@ export const init = () => {
             return;
         }
         e.preventDefault();
-        const card = dragged;
-        const position = [...zone.querySelectorAll('.abcld-card')].indexOf(card);
-        Ajax.call([{
-            methodname: 'local_abcld_move_card',
-            args: {
-                courseid: courseid,
-                cardid: parseInt(card.dataset.cardid, 10),
-                week: parseInt(zone.dataset.week, 10),
-                position: position,
-            },
-        }])[0].then(() => window.location.reload()).catch(Notification.exception);
+        save(courseid, dragged, zone, [...zone.querySelectorAll('.abcld-card')].indexOf(dragged));
     });
 };

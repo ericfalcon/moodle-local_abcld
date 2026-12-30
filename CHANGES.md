@@ -1,6 +1,6 @@
 # Changes
 
-## 0.9.0
+## 0.9.1
 
 First public release.
 
@@ -10,3 +10,4 @@ First public release.
 - Two-way synchronisation of learning objectives with course outcomes.
 - ABC Scéno compatible import and export, PDF export.
 - Course backup, restore, duplication and import.
+- Accessible storyboard: keyboard and touch moves, contrasted colours, Boost dark mode.

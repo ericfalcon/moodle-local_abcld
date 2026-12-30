@@ -80,6 +80,62 @@ class manager {
     }
 
     /**
+     * Sections of the course that can receive activities, indexed by section number.
+     *
+     * The general section (0) and subsections are left out.
+     *
+     * @param \stdClass $course
+     * @return \section_info[]
+     */
+    public static function get_course_sections(\stdClass $course): array {
+        if (!self::uses_sections($course)) {
+            return [];
+        }
+        $sections = [];
+        foreach (get_fast_modinfo($course)->get_section_info_all() as $section) {
+            if ($section->section > 0 && empty($section->component)) {
+                $sections[(int) $section->section] = $section;
+            }
+        }
+        return $sections;
+    }
+
+    /**
+     * Title of a storyboard column: the course section name, or "Week N" / "Section N"
+     * for a column that has no section in the course yet.
+     *
+     * @param \stdClass $course
+     * @param int $number
+     * @return string
+     */
+    public static function column_title(\stdClass $course, int $number): string {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $sections = self::get_course_sections($course);
+        if (!isset($sections[$number])) {
+            return self::unit_label($course, $number);
+        }
+        return get_section_name($course, $sections[$number]);
+    }
+
+    /**
+     * Sequence names used in exports: names given to the course sections, then imported names.
+     *
+     * @param \stdClass $course
+     * @param \stdClass $design
+     * @return string[]
+     */
+    public static function get_sequence_names(\stdClass $course, \stdClass $design): array {
+        $names = self::get_unit_names($design);
+        foreach (self::get_course_sections($course) as $number => $section) {
+            if (trim((string) $section->name) !== '') {
+                $names[$number] = $section->name;
+            }
+        }
+        return $names;
+    }
+
+    /**
      * Cards of a storyboard, ordered by week then position.
      *
      * @param int $designid

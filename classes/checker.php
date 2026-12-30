@@ -37,9 +37,10 @@ class checker {
      *
      * @param \stdClass[] $cards
      * @param int $dominant Dominance threshold in percent.
+     * @param string[] $titles Column titles by number, used in the messages.
      * @return array[] Each: ['level' => 'warning'|'tip', 'message' => string, 'cardid' => int|null]
      */
-    public static function check(array $cards, int $dominant = self::DEFAULT_DOMINANT): array {
+    public static function check(array $cards, int $dominant = self::DEFAULT_DOMINANT, array $titles = []): array {
         if (!$cards) {
             return [];
         }
@@ -82,14 +83,15 @@ class checker {
                 foreach ($active as $week => $w) {
                     if ($w['total'] > 1.5 * $average) {
                         $advice[] = self::item('tip', get_string('advice_heavyweek', 'local_abcld',
-                            (object) ['week' => $week, 'minutes' => $w['total'], 'average' => round($average)]));
+                            (object) ['week' => $titles[$week] ?? $week, 'minutes' => $w['total'], 'average' => round($average)]));
                     }
                 }
             }
-            $weeks = array_keys($stats['weeks']);
-            for ($week = 1; $week < max($weeks); $week++) {
+            // Only gaps between two columns that have activities.
+            $weeks = $active ? array_keys($active) : [1];
+            for ($week = min($weeks) + 1; $week < max($weeks); $week++) {
                 if (empty($stats['weeks'][$week]['total'])) {
-                    $advice[] = self::item('tip', get_string('advice_emptyweek', 'local_abcld', $week));
+                    $advice[] = self::item('tip', get_string('advice_emptyweek', 'local_abcld', $titles[$week] ?? $week));
                 }
             }
         }

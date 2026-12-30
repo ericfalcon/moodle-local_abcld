@@ -4,7 +4,7 @@ Storyboard de cours selon la méthode ABC Learning Design, et création de la st
 
 ## Fonctions
 
-- Cartes d'activité réparties par semaine ou section (selon le format du cours), avec les six types d'apprentissage, la modalité, la durée et l'objectif.
+- Les colonnes du storyboard sont les sections existantes du cours (ou semaines, selon le format). Cartes d'activité réparties dans ces colonnes, avec les six types d'apprentissage, la modalité, la durée et l'objectif.
 - Glisser-déposer, analyse et conseils d'équilibre, graphique des types dans le temps.
 - « Générer le cours » : une section par colonne et une activité masquée par carte (Page, Forum ou Devoir).
 - Import et export compatibles [ABC Scéno](https://abc-sceno.forge.apps.education.fr/) (JSON, CSV), export PDF.

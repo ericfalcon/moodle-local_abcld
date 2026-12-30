@@ -78,4 +78,43 @@ final class course_generator_test extends \advanced_testcase {
         $html = pdf_export::html($course, $design, manager::get_cards($design->id));
         $this->assertStringContainsString('&lt;b&gt;bold', $html);
     }
+
+    /**
+     * Columns follow the existing course sections, and the storyboard links to the generation.
+     */
+    public function test_existing_sections_are_columns(): void {
+        global $CFG, $PAGE, $DB;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 3]);
+        course_update_section($course, $DB->get_record('course_sections', ['course' => $course->id, 'section' => 2]),
+            ['name' => 'The risks']);
+        $design = manager::get_design($course);
+        manager::save_card($design->id, (object) ['title' => 'a', 'type' => 'practice', 'duration' => 5, 'week' => 2]);
+
+        $output = new output\storyboard($course, manager::get_cards($design->id), true);
+        $data = $output->export_for_template($PAGE->get_renderer('core'));
+        $this->assertCount(3, $data['weeks']);
+        $this->assertSame('The risks', $data['weeks'][1]['label']);
+        $this->assertSame('The risks', $data['chart'][1]['label']);
+        $this->assertStringContainsString('action=generate', $data['generateurl']);
+        $this->assertSame([2 => 'The risks'], manager::get_sequence_names($course, $design));
+
+        // An empty column before the first activity is not reported as a gap.
+        $messages = implode(' ', array_column(checker::check(manager::get_cards($design->id), 60), 'message'));
+        $this->assertStringNotContainsString('is empty', $messages);
+
+        // The activity lands in the existing section; only the missing sections are added.
+        manager::save_card($design->id, (object) ['title' => 'b', 'type' => 'practice', 'duration' => 5, 'week' => 5]);
+        $result = course_generator::generate($course, $design);
+        $this->assertSame([], $result['errors']);
+        $this->assertCount(5, manager::get_course_sections($course));
+        $names = [];
+        foreach (get_fast_modinfo($course)->get_cms() as $cm) {
+            $names[$cm->name] = $cm->sectionnum;
+        }
+        $this->assertEquals(['a' => 2, 'b' => 5], $names);
+    }
 }

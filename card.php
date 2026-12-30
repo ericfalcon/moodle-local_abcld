@@ -45,7 +45,18 @@ $PAGE->navbar->add(get_string('pluginname', 'local_abcld'), $returnurl);
 
 $design = \local_abcld\manager::get_design($course);
 
-$form = new \local_abcld\form\card_form($PAGE->url, ['course' => $course]);
+// The sections of the course, any further column already used, and one new column.
+$sections = \local_abcld\manager::get_course_sections($course);
+$used = array_map(function ($card) {
+    return (int) $card->week;
+}, \local_abcld\manager::get_cards($design->id));
+$last = max(array_merge([0, $week - 1], array_keys($sections), $used));
+$columns = [];
+for ($number = 1; $number <= min(100, $last + 1); $number++) {
+    $columns[$number] = \local_abcld\manager::column_title($course, $number);
+}
+
+$form = new \local_abcld\form\card_form($PAGE->url, ['course' => $course, 'columns' => $columns]);
 if ($cardid) {
     $form->set_data(\local_abcld\manager::get_card($cardid, $design->id));
 } else {

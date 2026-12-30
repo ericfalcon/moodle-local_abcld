@@ -90,7 +90,14 @@ class storyboard implements \renderable, \templatable {
 
         $threshold = (int) get_config('local_abcld', 'dominantthreshold') ?: checker::DEFAULT_DOMINANT;
         $advice = [];
-        foreach (checker::check($this->cards, $threshold) as $item) {
+        $sections = manager::get_course_sections($this->course);
+        $lastsection = $sections ? max(array_keys($sections)) : 1;
+        $maxweek = max($lastsection, $stats['weeks'] ? max(array_keys($stats['weeks'])) : 1);
+        $titles = [];
+        for ($number = 1; $number <= $maxweek; $number++) {
+            $titles[$number] = manager::column_title($this->course, $number);
+        }
+        foreach (checker::check($this->cards, $threshold, $titles) as $item) {
             $advice[] = [
                 'warning' => $item['level'] === 'warning',
                 'message' => $item['message'],
@@ -99,7 +106,6 @@ class storyboard implements \renderable, \templatable {
             ];
         }
 
-        $maxweek = max(1, $stats['weeks'] ? max(array_keys($stats['weeks'])) : 1);
         $maxweektotal = 0;
         foreach ($stats['weeks'] as $w) {
             $maxweektotal = max($maxweektotal, $w['total']);
@@ -133,16 +139,17 @@ class storyboard implements \renderable, \templatable {
                 ];
             }
             $weektotal = $stats['weeks'][$week]['total'] ?? 0;
+            $title = $titles[$week];
+            // An imported sequence name is only shown when it adds something to the section title.
+            $name = $this->unitnames[$week] ?? '';
             $weeks[] = [
                 'number' => $week,
-                'label' => manager::unit_label($this->course, $week),
-                'name' => s($this->unitnames[$week] ?? ''),
+                'label' => $title,
+                'name' => $name !== '' && !isset($sections[$week]) ? s($name) : '',
                 'cards' => $cards,
                 'hascards' => !empty($cards),
                 'totalminutes' => $weektotal,
-                'generateurl' => (new \moodle_url('/local/abcld/index.php',
-                ['courseid' => $courseid, 'action' => 'generate']))->out(false),
-            'addurl' => (new \moodle_url('/local/abcld/card.php',
+                'addurl' => (new \moodle_url('/local/abcld/card.php',
                     ['courseid' => $courseid, 'week' => $week]))->out(false),
             ];
 
@@ -158,7 +165,7 @@ class storyboard implements \renderable, \templatable {
                 }
             }
             $chart[] = [
-                'label' => manager::unit_label($this->course, $week),
+                'label' => $title,
                 'totalminutes' => $weektotal,
                 'width' => $maxweektotal ? round(100 * $weektotal / $maxweektotal, 1) : 0,
                 'segments' => $segments,
@@ -190,6 +197,8 @@ class storyboard implements \renderable, \templatable {
             'addweekurl' => (new \moodle_url('/local/abcld/card.php',
                 ['courseid' => $courseid, 'week' => $maxweek + 1]))->out(false),
             'addurl' => (new \moodle_url('/local/abcld/card.php', ['courseid' => $courseid]))->out(false),
+            'generateurl' => (new \moodle_url('/local/abcld/index.php',
+                ['courseid' => $courseid, 'action' => 'generate']))->out(false),
         ];
     }
 }

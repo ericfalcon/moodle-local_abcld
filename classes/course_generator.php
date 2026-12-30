@@ -62,7 +62,11 @@ class course_generator {
         $weeks = array_unique(array_map(function ($card) {
             return (int) $card->week;
         }, $cards));
-        course_create_sections_if_missing($course, range(0, max($weeks)));
+        // Append the missing sections after the last one (and before any subsection).
+        $sections = manager::get_course_sections($course);
+        for ($number = ($sections ? max(array_keys($sections)) : 0) + 1; $number <= max($weeks); $number++) {
+            course_create_section($course, $number);
+        }
 
         $names = manager::get_unit_names($design);
         foreach ($weeks as $week) {

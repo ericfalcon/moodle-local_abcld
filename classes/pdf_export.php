@@ -60,6 +60,7 @@ class pdf_export {
         $types = types::get_names();
         $modalities = types::get_modality_names();
         $units = manager::get_unit_names($design);
+        $sections = manager::get_course_sections($course);
         $stats = manager::compute_stats($cards);
 
         $html = '<h1>' . s($design->name) . '</h1>';
@@ -75,8 +76,8 @@ class pdf_export {
             $byunit[(int) $card->week][] = $card;
         }
         foreach ($byunit as $number => $unitcards) {
-            $title = manager::unit_label($course, $number);
-            if (!empty($units[$number])) {
+            $title = manager::column_title($course, $number);
+            if (!empty($units[$number]) && !isset($sections[$number])) {
                 $title .= ' — ' . $units[$number];
             }
             $html .= '<h2>' . s($title) . ' (' . $stats['weeks'][$number]['total'] . ' min)</h2>';

@@ -67,7 +67,8 @@ $form = new \local_abcld\form\card_form($PAGE->url, [
     'outcomes' => $outcomes,
 ]);
 if ($cardid) {
-    $form->set_data(\local_abcld\manager::get_card($cardid, $design->id));
+    // A card does not hold its course: without it the form would post an empty one.
+    $form->set_data(['courseid' => $courseid] + (array) \local_abcld\manager::get_card($cardid, $design->id));
 } else {
     $form->set_data(['courseid' => $courseid, 'week' => max(1, $week)]);
 }

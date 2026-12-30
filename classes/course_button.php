@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -25,7 +24,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class course_button {
-
     /**
      * Hook callback (Moodle 4.4 and later).
      *
@@ -40,39 +38,20 @@ class course_button {
      */
     public static function add(): void {
         global $PAGE;
-        if (during_initial_install() || $PAGE->course->id == SITEID || strpos($PAGE->pagetype, 'course-view') !== 0
-                || !$PAGE->user_is_editing()) {
+        if (
+            during_initial_install() || $PAGE->course->id == SITEID || strpos($PAGE->pagetype, 'course-view') !== 0
+                || !$PAGE->user_is_editing()
+        ) {
             return;
         }
         if (!has_capability('local/abcld:view', \context_course::instance($PAGE->course->id))) {
             return;
         }
         $url = new \moodle_url('/local/abcld/index.php', ['courseid' => $PAGE->course->id]);
-        $PAGE->requires->js_amd_inline(self::javascript($url->out(false), get_string('pluginname', 'local_abcld')));
-    }
-
-    /**
-     * Script inserting the button above the course content.
-     *
-     * @param string $url
-     * @param string $label
-     * @return string
-     */
-    protected static function javascript(string $url, string $label): string {
-        $options = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-        return '(function(url, label) {
-    const content = document.querySelector(".course-content");
-    if (!content || document.querySelector(".local-abcld-button")) {
-        return;
-    }
-    const bar = document.createElement("div");
-    bar.className = "local-abcld-button mb-3";
-    const link = document.createElement("a");
-    link.className = "btn btn-primary";
-    link.href = url;
-    link.textContent = label;
-    bar.appendChild(link);
-    content.parentNode.insertBefore(bar, content);
-})(' . json_encode($url, $options) . ', ' . json_encode($label, $options) . ');';
+        $PAGE->requires->js_call_amd(
+            'local_abcld/coursebutton',
+            'init',
+            [$url->out(false), get_string('pluginname', 'local_abcld')]
+        );
     }
 }

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Download the storyboard as CSV, JSON or PDF.
  *
@@ -45,8 +44,15 @@ switch ($format) {
         send_file(\local_abcld\interchange::to_csv($cards, $units, $weekly), $filename . '.csv', 0, 0, true, true, 'text/csv');
         break;
     case 'json':
-        send_file(\local_abcld\interchange::to_json($design->name, $cards, $units, $weekly), $filename . '.json', 0, 0,
-            true, true, 'application/json');
+        send_file(
+            \local_abcld\interchange::to_json($design->name, $cards, $units, $weekly),
+            $filename . '.json',
+            0,
+            0,
+            true,
+            true,
+            'application/json'
+        );
         break;
     case 'pdf':
         \local_abcld\pdf_export::send($course, $design, $cards, $filename . '.pdf');

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Add or edit a learning activity card.
  *
@@ -86,10 +85,14 @@ if ($data = $form->get_data()) {
     redirect($returnurl, get_string('cardsaved', 'local_abcld'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
-$PAGE->requires->js_amd_inline(\local_abcld\bloom::javascript());
-$PAGE->requires->js_amd_inline(\local_abcld\activities::javascript(\local_abcld\activities::options($course)));
+$PAGE->requires->js_call_amd('local_abcld/cardform', 'init');
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string($cardid ? 'editcard' : 'addcard', 'local_abcld'));
 $form->display();
+echo html_writer::div('', '', [
+    'data-region' => 'abcld-cardform',
+    'data-activities' => json_encode(\local_abcld\activities::form_data(\local_abcld\activities::options($course))),
+    'data-verbs' => json_encode(\local_abcld\bloom::form_data()),
+]);
 echo $OUTPUT->footer();

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -25,7 +24,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class manager {
-
     /**
      * Get the course storyboard, creating it on first use.
      *
@@ -252,7 +250,8 @@ class manager {
         if (!empty($data->id)) {
             $existing = self::get_card((int) $data->id, $designid);
             $record->id = $existing->id;
-            $record->sortorder = $existing->week == $record->week ? $existing->sortorder : self::next_sortorder($designid, $record->week);
+            $record->sortorder = $existing->week == $record->week
+                ? $existing->sortorder : self::next_sortorder($designid, $record->week);
             $DB->update_record('local_abcld_card', $record);
             $id = $record->id;
         } else {
@@ -282,8 +281,13 @@ class manager {
         $oldweek = (int) $card->week;
 
         $transaction = $DB->start_delegated_transaction();
-        $ids = array_keys($DB->get_records_select('local_abcld_card', 'designid = ? AND week = ? AND id <> ?',
-            [$designid, $week, $cardid], 'sortorder, id', 'id'));
+        $ids = array_keys($DB->get_records_select(
+            'local_abcld_card',
+            'designid = ? AND week = ? AND id <> ?',
+            [$designid, $week, $cardid],
+            'sortorder, id',
+            'id'
+        ));
         array_splice($ids, max(0, min($position, count($ids))), 0, [$cardid]);
         $DB->set_field('local_abcld_card', 'week', $week, ['id' => $cardid]);
         self::attach_section($designid, $cardid);
@@ -291,8 +295,12 @@ class manager {
             $DB->set_field('local_abcld_card', 'sortorder', $order, ['id' => $id]);
         }
         if ($oldweek !== $week) {
-            $others = array_keys($DB->get_records('local_abcld_card', ['designid' => $designid, 'week' => $oldweek],
-                'sortorder, id', 'id'));
+            $others = array_keys($DB->get_records(
+                'local_abcld_card',
+                ['designid' => $designid, 'week' => $oldweek],
+                'sortorder, id',
+                'id'
+            ));
             foreach ($others as $order => $id) {
                 $DB->set_field('local_abcld_card', 'sortorder', $order, ['id' => $id]);
             }
@@ -380,7 +388,8 @@ class manager {
      * Compute minutes per type, overall and per week.
      *
      * @param \stdClass[] $cards
-     * @return array ['total' => int, 'types' => [type => minutes], 'weeks' => [week => ['total' => int, 'types' => [type => minutes]]]]
+     * @return array ['total' => int, 'types' => [type => minutes],
+     *               'weeks' => [week => ['total' => int, 'types' => [type => minutes]]]]
      */
     public static function compute_stats(array $cards): array {
         $empty = array_fill_keys(types::ALL, 0);

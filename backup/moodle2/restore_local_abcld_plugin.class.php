@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Course restore of the storyboard.
  *
@@ -23,13 +22,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Restores the storyboard of a course, into a new or an existing course.
  */
 class restore_local_abcld_plugin extends restore_local_plugin {
-
     /** @var int Storyboard of the target course. */
     protected $designid = 0;
 
@@ -60,8 +56,10 @@ class restore_local_abcld_plugin extends restore_local_plugin {
         global $DB;
         $data = (object) $data;
         $courseid = $this->task->get_courseid();
-        $deleting = in_array($this->task->get_target(),
-            [backup::TARGET_CURRENT_DELETING, backup::TARGET_EXISTING_DELETING]);
+        $deleting = in_array(
+            $this->task->get_target(),
+            [backup::TARGET_CURRENT_DELETING, backup::TARGET_EXISTING_DELETING]
+        );
 
         $design = $DB->get_record('local_abcld_design', ['courseid' => $courseid]);
         if ($design && $deleting) {

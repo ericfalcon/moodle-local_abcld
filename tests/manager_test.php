@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -26,7 +25,6 @@ namespace local_abcld;
  * @covers     \local_abcld\manager
  */
 final class manager_test extends \advanced_testcase {
-
     /**
      * Cards can be added, moved between weeks and deleted, and stats follow.
      */

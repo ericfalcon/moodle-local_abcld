@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Course backup of the storyboard.
  *
@@ -23,13 +22,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Adds the storyboard of a course to its backup. It holds no user data.
  */
 class backup_local_abcld_plugin extends backup_local_plugin {
-
     /**
      * Structure attached to the course.
      *

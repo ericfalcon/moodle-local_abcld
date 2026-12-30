@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -25,7 +24,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class activities {
-
     /** @var string[][] Preferred modules for "automatic", first available wins. */
     const PREFERRED = [
         'acquisition' => ['page', 'book', 'label'],
@@ -102,40 +100,18 @@ class activities {
     }
 
     /**
-     * Script listing first, in the activity menu, the modules suited to the selected learning type.
+     * What the card form needs to list first the modules suited to the selected learning type.
      *
      * @param string[] $options Result of options().
-     * @return string
+     * @return array
      */
-    public static function javascript(array $options): string {
+    public static function form_data(array $options): array {
         $suited = [];
         foreach (types::ALL as $type) {
             $suited[$type] = self::suited($type, $options);
         }
-        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-        $labels = [get_string('activitysuited', 'local_abcld'), get_string('activityother', 'local_abcld')];
-        return '(function(suited, labels) {
-    const type = document.getElementById("id_type");
-    const list = document.getElementById("id_activity");
-    if (!type || !list) {
-        return;
-    }
-    const all = [...list.options];
-    const update = () => {
-        const chosen = list.value;
-        const good = suited[type.value] || [];
-        const groups = labels.map(label => {
-            const group = document.createElement("optgroup");
-            group.label = label;
-            return group;
-        });
-        all.filter(o => o.value).forEach(o => groups[good.includes(o.value) ? 0 : 1].appendChild(o));
-        list.replaceChildren(all.find(o => !o.value), ...groups.filter(g => g.children.length));
-        list.value = chosen;
-    };
-    type.addEventListener("change", update);
-    update();
-})(' . json_encode($suited, $flags) . ', ' . json_encode($labels, $flags) . ');';
+        return ['suited' => $suited,
+            'labels' => [get_string('activitysuited', 'local_abcld'), get_string('activityother', 'local_abcld')]];
     }
 
     /**

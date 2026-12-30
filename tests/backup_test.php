@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 defined('MOODLE_INTERNAL') || die();
@@ -33,7 +32,6 @@ require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
  * @covers     \restore_local_abcld_plugin
  */
 final class backup_test extends \advanced_testcase {
-
     /**
      * Back up a course.
      *
@@ -42,8 +40,14 @@ final class backup_test extends \advanced_testcase {
      */
     private function backup(int $courseid): string {
         global $USER;
-        $controller = new \backup_controller(\backup::TYPE_1COURSE, $courseid, \backup::FORMAT_MOODLE,
-            \backup::INTERACTIVE_NO, \backup::MODE_IMPORT, $USER->id);
+        $controller = new \backup_controller(
+            \backup::TYPE_1COURSE,
+            $courseid,
+            \backup::FORMAT_MOODLE,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $USER->id
+        );
         $controller->execute_plan();
         $backupid = $controller->get_backupid();
         $controller->destroy();
@@ -59,8 +63,14 @@ final class backup_test extends \advanced_testcase {
      */
     private function restore(string $backupid, int $courseid, int $target): void {
         global $USER;
-        $controller = new \restore_controller($backupid, $courseid, \backup::INTERACTIVE_NO, \backup::MODE_IMPORT,
-            $USER->id, $target);
+        $controller = new \restore_controller(
+            $backupid,
+            $courseid,
+            \backup::INTERACTIVE_NO,
+            \backup::MODE_IMPORT,
+            $USER->id,
+            $target
+        );
         $this->assertTrue($controller->execute_precheck());
         $controller->execute_plan();
         $controller->destroy();

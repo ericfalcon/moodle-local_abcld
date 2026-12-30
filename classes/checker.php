@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -28,7 +27,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class checker {
-
     /** @var int Default share (%) above which one learning type is considered dominant. */
     const DEFAULT_DOMINANT = 60;
 
@@ -50,8 +48,11 @@ class checker {
 
         foreach ($cards as $card) {
             if ((int) $card->duration === 0) {
-                $advice[] = self::item('warning', get_string('advice_noduration', 'local_abcld', format_string($card->title)),
-                    $card->id);
+                $advice[] = self::item(
+                    'warning',
+                    get_string('advice_noduration', 'local_abcld', format_string($card->title)),
+                    $card->id
+                );
             }
         }
 
@@ -59,8 +60,11 @@ class checker {
             foreach (types::ALL as $type) {
                 $share = round(100 * $stats['types'][$type] / $stats['total']);
                 if ($share > $dominant) {
-                    $advice[] = self::item('warning', get_string('advice_dominant', 'local_abcld',
-                        (object) ['type' => $names[$type], 'percent' => $share]));
+                    $advice[] = self::item('warning', get_string(
+                        'advice_dominant',
+                        'local_abcld',
+                        (object) ['type' => $names[$type], 'percent' => $share]
+                    ));
                 }
             }
             if (count($cards) >= 4) {
@@ -82,8 +86,11 @@ class checker {
                 $average = $stats['total'] / count($active);
                 foreach ($active as $week => $w) {
                     if ($w['total'] > 1.5 * $average) {
-                        $advice[] = self::item('tip', get_string('advice_heavyweek', 'local_abcld',
-                            (object) ['week' => $titles[$week] ?? $week, 'minutes' => $w['total'], 'average' => round($average)]));
+                        $advice[] = self::item('tip', get_string(
+                            'advice_heavyweek',
+                            'local_abcld',
+                            (object) ['week' => $titles[$week] ?? $week, 'minutes' => $w['total'], 'average' => round($average)]
+                        ));
                     }
                 }
             }
@@ -98,8 +105,11 @@ class checker {
 
         foreach ($cards as $card) {
             if (trim((string) $card->objective) === '') {
-                $advice[] = self::item('tip', get_string('advice_noobjective', 'local_abcld', format_string($card->title)),
-                    $card->id);
+                $advice[] = self::item(
+                    'tip',
+                    get_string('advice_noobjective', 'local_abcld', format_string($card->title)),
+                    $card->id
+                );
             }
         }
         return $advice;

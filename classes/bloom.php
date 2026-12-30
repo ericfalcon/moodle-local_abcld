@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -27,7 +26,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class bloom {
-
     /** @var string[] The six cognitive processes, from the simplest to the most complex. */
     const LEVELS = ['remember', 'understand', 'apply', 'analyse', 'evaluate', 'create'];
 
@@ -67,74 +65,15 @@ class bloom {
     }
 
     /**
-     * Script listing first the verbs suited to the selected learning type, each with its
-     * Bloom level, and putting the chosen verb at the start of the objective: a verb of
-     * the list already there is replaced, other text is kept.
+     * What the card form needs to list first the verbs suited to the selected learning type.
      *
-     * @return string
+     * @return array
      */
-    public static function javascript(): string {
+    public static function form_data(): array {
         $suited = [];
         foreach (types::ALL as $type) {
             $suited[$type] = self::suited($type);
         }
-        $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-        return '(function(suited, heading) {
-    const list = document.getElementById("id_bloomverb");
-    const field = document.getElementById("id_objective");
-    const type = document.getElementById("id_type");
-    if (!list || !field || !type) {
-        return;
-    }
-    const groups = [...list.querySelectorAll("optgroup")];
-    const levels = groups.slice(1).map(g => ({group: g, name: g.label.replace(/^\d+\.\s*/, ""), options: [...g.children]}));
-    const known = new Map();
-    levels.forEach(l => l.options.forEach(o => known.set(o.value, {option: o, level: l.name})));
-    const best = document.createElement("optgroup");
-    best.label = heading;
-    let custom = [];
-    const update = () => {
-        const chosen = list.value;
-        custom.forEach(o => o.remove());
-        custom = [];
-        best.replaceChildren();
-        levels.forEach(l => {
-            l.options.forEach(o => o.textContent = o.value);
-            l.group.replaceChildren(...l.options);
-        });
-        (suited[type.value] || []).forEach(verb => {
-            const entry = known.get(verb);
-            const option = entry ? entry.option : new Option(verb, verb);
-            if (entry) {
-                option.textContent = verb + " (" + entry.level + ")";
-            } else {
-                custom.push(option);
-            }
-            best.appendChild(option);
-        });
-        list.insertBefore(best, groups[1] || null);
-        best.hidden = !best.children.length;
-        list.value = chosen;
-    };
-    type.addEventListener("change", update);
-    update();
-    list.addEventListener("change", () => {
-        const verb = list.value;
-        if (!verb) {
-            return;
-        }
-        const verbs = [...list.options].map(o => o.value).filter(Boolean).sort((a, b) => b.length - a.length);
-        let rest = field.value.trim();
-        const old = verbs.find(v => rest.toLowerCase() === v.toLowerCase()
-            || rest.toLowerCase().startsWith(v.toLowerCase() + " "));
-        if (old) {
-            rest = rest.slice(old.length).trim();
-        } else if (/^\p{Lu}\p{Ll}/u.test(rest)) {
-            rest = rest.charAt(0).toLowerCase() + rest.slice(1);
-        }
-        field.value = verb + " " + rest;
-        field.focus();
-    });
-})(' . json_encode($suited, $flags) . ', ' . json_encode(get_string('verbssuited', 'local_abcld'), $flags) . ');';
+        return ['suited' => $suited, 'heading' => get_string('verbssuited', 'local_abcld')];
     }
 }

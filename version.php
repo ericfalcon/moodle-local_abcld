@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Version metadata for local_abcld.
  *
@@ -26,7 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_abcld';
-$plugin->version   = 2026123008;
+$plugin->version   = 2026123009;
 $plugin->requires  = 2023100900; // Moodle 4.3.
-$plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.6.0';
+$plugin->supported = [403, 503];
+$plugin->maturity  = MATURITY_BETA;
+$plugin->release   = '0.9.0';

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * English strings for local_abcld.
  *
@@ -99,12 +98,15 @@ $string['importbadfile'] = 'This file is not an ABC Scéno scenario.';
 $string['imported'] = '{$a->added} activities imported, {$a->skipped} duplicates skipped, {$a->replaced} unrecognised values replaced by a default. ICAP levels, restrictions, links and tutoring data are not imported.';
 $string['importfile'] = 'JSON or CSV file';
 $string['importfile_help'] = 'A scenario saved by ABC Scéno (.json), or a spreadsheet saved as CSV with at least an "Activité" (or "Titre") column. Excel workbooks must be saved as CSV first.';
+$string['importinstructions'] = 'Instructions';
 $string['importnocards'] = 'No activity found in this file.';
 $string['importnotitlecolumn'] = 'No "Activité" or "Titre" column found in the first line of the file.';
+$string['importprod'] = 'Expected production';
 $string['importreplace'] = 'Replace the storyboard';
 $string['importreplacedesc'] = 'Delete the current cards first (activities already in the course are kept)';
 $string['importtitle'] = 'Import from ABC Scéno';
 $string['importtoomany'] = 'The file has more than {$a} activities.';
+$string['importuntitled'] = 'Untitled activity';
 $string['intro'] = 'Storyboard your course with the ABC Learning Design method: place learning activities on the weeks or sections of your course, using the six learning types.';
 $string['invalidduration'] = 'Enter a duration between 0 and 10080 minutes.';
 $string['invalidtype'] = 'Invalid learning type.';

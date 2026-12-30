@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -28,7 +27,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class course_generator {
-
     /** @var array[] Values some modules read although their form does not export them. */
     const FALLBACKS = [
         'bigbluebuttonbn' => ['type' => 0],
@@ -105,8 +103,10 @@ class course_generator {
                     $DB->force_transaction_rollback();
                 }
                 // The activity needs something only the teacher can provide: offer the form.
-                $url = new \moodle_url('/course/modedit.php',
-                    ['add' => $modulename, 'course' => $course->id, 'section' => (int) $card->week, 'return' => 0, 'sr' => 0]);
+                $url = new \moodle_url(
+                    '/course/modedit.php',
+                    ['add' => $modulename, 'course' => $course->id, 'section' => (int) $card->week, 'return' => 0, 'sr' => 0]
+                );
                 $result['failed']++;
                 $result['errors'][] = get_string('generatemanual', 'local_abcld', (object) [
                     'title' => format_string($card->title),
@@ -134,7 +134,8 @@ class course_generator {
 
         $intro = trim((string) $card->description) === '' ? '' : nl2br(s($card->description));
         if (trim((string) $card->objective) !== '') {
-            $intro = '<p><strong>' . get_string('cardobjective', 'local_abcld') . ' :</strong> ' . s($card->objective) . '</p>' . $intro;
+            $label = get_string('cardobjective', 'local_abcld') . get_string('labelsep', 'langconfig');
+            $intro = '<p><strong>' . $label . '</strong>' . s($card->objective) . '</p>' . $intro;
         }
 
         $info = (object) [
@@ -167,7 +168,8 @@ class course_generator {
                 $info->grade_forum = 0;
                 break;
             case 'assign':
-                foreach ([
+                foreach (
+                    [
                     'alwaysshowdescription' => 1, 'submissiondrafts' => 1, 'requiresubmissionstatement' => 0,
                     'sendnotifications' => 0, 'sendstudentnotifications' => 1, 'sendlatenotifications' => 0,
                     'duedate' => 0, 'allowsubmissionsfromdate' => 0, 'grade' => 100, 'cutoffdate' => 0,
@@ -175,7 +177,8 @@ class course_generator {
                     'teamsubmissiongroupingid' => 0, 'blindmarking' => 0, 'attemptreopenmethod' => 'none',
                     'maxattempts' => -1, 'markingworkflow' => 0, 'markingallocation' => 0,
                     'activityformat' => 0, 'timelimit' => 0, 'submissionattachments' => 0,
-                ] as $field => $value) {
+                    ] as $field => $value
+                ) {
                     $info->$field = $value;
                 }
                 break;

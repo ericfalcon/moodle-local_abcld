@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -29,7 +28,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class outcomes {
-
     /**
      * Whether outcomes are enabled on the site.
      *
@@ -116,8 +114,10 @@ class outcomes {
      */
     public static function sync_card(\stdClass $course, int $cardid): int {
         global $DB;
-        if (!self::enabled()
-                || !has_capability('moodle/grade:manageoutcomes', \context_course::instance($course->id))) {
+        if (
+            !self::enabled()
+                || !has_capability('moodle/grade:manageoutcomes', \context_course::instance($course->id))
+        ) {
             return 0;
         }
 
@@ -201,8 +201,10 @@ class outcomes {
      */
     protected static function used(int $outcomeid, int $cardid): bool {
         global $DB;
-        if ($DB->record_exists('grade_items', ['outcomeid' => $outcomeid])
-                || $DB->record_exists_select('local_abcld_card', 'outcomeid = ? AND id <> ?', [$outcomeid, $cardid])) {
+        if (
+            $DB->record_exists('grade_items', ['outcomeid' => $outcomeid])
+                || $DB->record_exists_select('local_abcld_card', 'outcomeid = ? AND id <> ?', [$outcomeid, $cardid])
+        ) {
             return true;
         }
         // Recent versions link outcomes without a scale to activities in their own table.
@@ -224,8 +226,13 @@ class outcomes {
         global $DB;
         $base = \core_text::substr(trim(preg_replace('/\s+/u', ' ', $objective)), 0, 240);
         $name = $base;
-        for ($i = 2; $DB->record_exists_select('grade_outcomes', 'courseid = ? AND shortname = ? AND id <> ?',
-                [$courseid, $name, $outcomeid]); $i++) {
+        for (
+            $i = 2; $DB->record_exists_select(
+                'grade_outcomes',
+                'courseid = ? AND shortname = ? AND id <> ?',
+                [$courseid, $name, $outcomeid]
+            ); $i++
+        ) {
             $name = $base . ' (' . $i . ')';
         }
         return $name;

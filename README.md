@@ -1,47 +1,71 @@
-# ABC Learning Design pour Moodle (`local_abcld`)
+# ABC Learning Design for Moodle (`local_abcld`)
 
-Storyboard de cours selon la méthode ABC Learning Design, et création de la structure du cours à partir de ce storyboard.
+[![Moodle Plugin CI](https://github.com/ericfalcon/moodle-local_abcld/actions/workflows/ci.yml/badge.svg)](https://github.com/ericfalcon/moodle-local_abcld/actions/workflows/ci.yml)
 
-## Fonctions
+Storyboard a course with the ABC Learning Design method, then build the course from the storyboard.
 
-- Les colonnes du storyboard sont les sections existantes du cours (ou semaines, selon le format). Cartes d'activité réparties dans ces colonnes, avec les six types d'apprentissage, la modalité, la durée et l'objectif.
-- Glisser-déposer, analyse et conseils d'équilibre, graphique des types dans le temps.
-- « Générer le cours » : les sections manquantes et une activité masquée par carte, au choix parmi les activités disponibles sur le site, plugins tiers compris. Celles qui demandent un fichier ou une adresse sont à ajouter à la main.
-- Les cartes suivent les sections réordonnées.
-- Le storyboard est inclus dans les sauvegardes, restaurations, duplications et imports de cours.
-- Activités proposées selon le type d'apprentissage, réglables par type dans l'administration du plugin.
-- Verbes de la taxonomie de Bloom révisée (2001) proposés pour rédiger les objectifs, ceux adaptés au type d'apprentissage en premier (listes réglables).
-- Si les objectifs (outcomes) sont activés sur le site, les objectifs sont synchronisés dans les deux sens : ceux des cartes sont ajoutés au cours et reliés aux activités générées ; un objectif reformulé dans Moodle met à jour sa carte ; les objectifs existants sont proposés dans les cartes. Rien n'est supprimé automatiquement.
-- Import et export compatibles [ABC Scéno](https://abc-sceno.forge.apps.education.fr/) (JSON, CSV), export PDF.
+## Features
+
+- **Storyboard**: activity cards placed on the sections or weeks of the course, with the six learning types
+  (acquisition, collaboration, discussion, investigation, practice, production), modality, duration and
+  learning objective. Drag and drop between columns.
+- **Analysis**: balance of learning types and modalities, advice, chart of types over time.
+- **Course generation**: missing sections and one hidden activity per card, chosen among the activities installed
+  on the site, third-party plugins included. Activities needing a file or an address are left to add by hand.
+- **Suggestions**: activities and verbs of Bloom's revised taxonomy (2001) suited to each learning type,
+  both adjustable in the site settings.
+- **Outcomes**: when outcomes are enabled, objectives and course outcomes are kept in step in both directions.
+  Nothing is deleted automatically.
+- **Import and export**: compatible with [ABC Scéno](https://abc-sceno.forge.apps.education.fr/) (JSON, CSV);
+  PDF export.
+- **Backup**: the storyboard is part of course backup, restore, duplication and import.
+
+## Requirements
+
+Moodle 4.3 to 5.3. No other plugin, no external service, no subscription. PostgreSQL and MariaDB/MySQL.
 
 ## Installation
 
-Testé avec Moodle 4.3.12 et 5.3.1. Le dossier doit s'appeler `abcld`. Depuis la racine de Moodle :
+Install the ZIP file from *Site administration > Plugins > Install plugins*, or clone into the `abcld` folder.
 
-Moodle 5.1 ou plus récent :
-
-```bash
-git clone https://github.com/ericfalcon/moodle_local_abcld.git public/local/abcld
-```
-
-Moodle 4.3 à 5.0 :
+Moodle 5.1 or later, from the Moodle root:
 
 ```bash
-git clone https://github.com/ericfalcon/moodle_local_abcld.git local/abcld
+git clone https://github.com/ericfalcon/moodle-local_abcld.git public/local/abcld
 ```
 
-Puis, dans les deux cas :
+Moodle 4.3 to 5.0:
 
 ```bash
-php admin/cli/upgrade.php
+git clone https://github.com/ericfalcon/moodle-local_abcld.git local/abcld
 ```
 
-Le plugin se trouve ensuite dans chaque cours, menu « Plus » > « ABC Learning Design », et en mode édition sous forme de bouton en haut de la page du cours.
+Then complete the upgrade from *Site administration > Notifications* or with `php admin/cli/upgrade.php`.
 
-## État
+## Use
 
-Version alpha.
+In a course, open *More > ABC Learning Design*, or use the button shown at the top of the course page in edit mode.
+
+Capabilities: `local/abcld:view` and `local/abcld:manage` (editing teachers and managers by default).
+
+## Privacy
+
+The plugin stores course design data only. It stores no personal data and sends nothing outside the site.
+
+## Credits
+
+ABC Learning Design was created at University College London by Clive Young and Nataša Perović
+([ABC LD](https://blogs.ucl.ac.uk/abc-ld/)), from the learning types of Diana Laurillard. Their resources are
+published under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+This plugin is an independent implementation of the method. It is not affiliated with or endorsed by UCL.
+
+The file formats are those of ABC Scéno. This plugin is not part of ABC Scéno.
+
+## Support
+
+Report bugs and suggestions in the [issue tracker](https://github.com/ericfalcon/moodle-local_abcld/issues).
 
 ## Licence
 
-GNU GPL v3 ou ultérieure.
+GNU GPL v3 or later. Copyright 2026 Eric Falcon.

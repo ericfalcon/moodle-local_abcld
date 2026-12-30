@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld\form;
 
 use local_abcld\types;
@@ -31,7 +30,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class card_form extends \moodleform {
-
     /**
      * Form definition.
      */
@@ -56,24 +54,36 @@ class card_form extends \moodleform {
         $mform->addHelpButton('activity', 'cardactivity', 'local_abcld');
 
         if ($this->_customdata['outcomes']) {
-            $mform->addElement('select', 'courseoutcome', get_string('courseoutcome', 'local_abcld'),
-                [0 => get_string('courseoutcomenone', 'local_abcld')] + $this->_customdata['outcomes']);
+            $mform->addElement(
+                'select',
+                'courseoutcome',
+                get_string('courseoutcome', 'local_abcld'),
+                [0 => get_string('courseoutcomenone', 'local_abcld')] + $this->_customdata['outcomes']
+            );
             $mform->setType('courseoutcome', PARAM_INT);
         }
 
         $mform->addElement('selectgroups', 'bloomverb', get_string('bloomverb', 'local_abcld'), \local_abcld\bloom::options());
         $mform->addHelpButton('bloomverb', 'bloomverb', 'local_abcld');
 
-        $mform->addElement('textarea', 'objective', get_string('cardobjective', 'local_abcld'),
-            ['rows' => 2, 'cols' => 60]);
+        $mform->addElement(
+            'textarea',
+            'objective',
+            get_string('cardobjective', 'local_abcld'),
+            ['rows' => 2, 'cols' => 60]
+        );
         $mform->setType('objective', PARAM_TEXT);
         $mform->addHelpButton('objective', 'cardobjective', 'local_abcld');
 
         $mform->addElement('select', 'modality', get_string('cardmodality', 'local_abcld'), types::get_modality_names());
         $mform->setDefault('modality', 'asynchronous');
 
-        $mform->addElement('textarea', 'description', get_string('carddescription', 'local_abcld'),
-            ['rows' => 5, 'cols' => 60]);
+        $mform->addElement(
+            'textarea',
+            'description',
+            get_string('carddescription', 'local_abcld'),
+            ['rows' => 5, 'cols' => 60]
+        );
         $mform->setType('description', PARAM_TEXT);
 
         $mform->addElement('text', 'duration', get_string('cardduration', 'local_abcld'), ['size' => 6]);
@@ -82,8 +92,12 @@ class card_form extends \moodleform {
         $mform->addHelpButton('duration', 'cardduration', 'local_abcld');
 
         $weeks = \local_abcld\manager::uses_weeks($this->_customdata['course']);
-        $mform->addElement('select', 'week', get_string($weeks ? 'cardweek' : 'cardsection', 'local_abcld'),
-            $this->_customdata['columns']);
+        $mform->addElement(
+            'select',
+            'week',
+            get_string($weeks ? 'cardweek' : 'cardsection', 'local_abcld'),
+            $this->_customdata['columns']
+        );
         $mform->setDefault('week', 1);
 
         $this->add_action_buttons();

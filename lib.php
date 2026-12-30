@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Library callbacks for local_abcld.
  *
@@ -22,8 +21,6 @@
  * @copyright  2026 Eric Falcon
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * Add the ABC Learning Design storyboard to the course navigation.

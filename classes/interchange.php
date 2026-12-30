@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -28,7 +27,6 @@ namespace local_abcld;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class interchange {
-
     /** @var int Maximum number of activities in one imported file. */
     const MAX_CARDS = 2000;
 
@@ -233,15 +231,16 @@ class interchange {
         }
 
         $description = self::text($raw['description'] ?? '');
-        foreach (['prod' => 'Production attendue', 'consignes' => 'Consignes'] as $key => $label) {
+        foreach (['prod' => 'importprod', 'consignes' => 'importinstructions'] as $key => $label) {
             $extra = self::text($raw[$key] ?? '');
             if ($extra !== '') {
-                $description = trim($description . "\n\n" . $label . ' : ' . $extra);
+                $description = trim($description . "\n\n" . get_string($label, 'local_abcld')
+                    . get_string('labelsep', 'langconfig') . $extra);
             }
         }
 
         return (object) [
-            'title' => self::title($raw['titre'] ?? '') ?: 'Activité sans titre',
+            'title' => self::title($raw['titre'] ?? '') ?: get_string('importuntitled', 'local_abcld'),
             'description' => $description,
             'objective' => self::text($raw['objectifs'] ?? ''),
             'type' => $type,
@@ -284,8 +283,10 @@ class interchange {
                 'description' => (string) $card->description,
             ];
         }
-        return json_encode(['v' => 1, 'titre' => $title, 'seqs' => $seqs, 'cartes' => $cartes],
-            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return json_encode(
+            ['v' => 1, 'titre' => $title, 'seqs' => $seqs, 'cartes' => $cartes],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
     }
 
     /**

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld\output;
 
 use local_abcld\checker;
@@ -29,7 +28,6 @@ use local_abcld\types;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class storyboard implements \renderable, \templatable {
-
     /** @var \stdClass */
     protected $course;
     /** @var \stdClass[] */
@@ -102,8 +100,10 @@ class storyboard implements \renderable, \templatable {
             $advice[] = [
                 'warning' => $item['level'] === 'warning',
                 'message' => $item['message'],
-                'editurl' => $item['cardid'] ? (new \moodle_url('/local/abcld/card.php',
-                    ['courseid' => $courseid, 'id' => $item['cardid']]))->out(false) : '',
+                'editurl' => $item['cardid'] ? (new \moodle_url(
+                    '/local/abcld/card.php',
+                    ['courseid' => $courseid, 'id' => $item['cardid']]
+                ))->out(false) : '',
             ];
         }
 
@@ -140,10 +140,14 @@ class storyboard implements \renderable, \templatable {
                     'objective' => s($card->objective),
                     'hasobjective' => trim((string) $card->objective) !== '',
                     'duration' => $card->duration,
-                    'editurl' => (new \moodle_url('/local/abcld/card.php',
-                        ['courseid' => $courseid, 'id' => $card->id]))->out(false),
-                    'deleteurl' => (new \moodle_url('/local/abcld/index.php',
-                        ['courseid' => $courseid, 'action' => 'delete', 'id' => $card->id]))->out(false),
+                    'editurl' => (new \moodle_url(
+                        '/local/abcld/card.php',
+                        ['courseid' => $courseid, 'id' => $card->id]
+                    ))->out(false),
+                    'deleteurl' => (new \moodle_url(
+                        '/local/abcld/index.php',
+                        ['courseid' => $courseid, 'action' => 'delete', 'id' => $card->id]
+                    ))->out(false),
                 ];
             }
             $weektotal = $stats['weeks'][$week]['total'] ?? 0;
@@ -157,8 +161,10 @@ class storyboard implements \renderable, \templatable {
                 'cards' => $cards,
                 'hascards' => !empty($cards),
                 'totalminutes' => $weektotal,
-                'addurl' => (new \moodle_url('/local/abcld/card.php',
-                    ['courseid' => $courseid, 'week' => $week]))->out(false),
+                'addurl' => (new \moodle_url(
+                    '/local/abcld/card.php',
+                    ['courseid' => $courseid, 'week' => $week]
+                ))->out(false),
             ];
 
             $segments = [];
@@ -186,8 +192,10 @@ class storyboard implements \renderable, \templatable {
             'exports' => array_map(function ($format) use ($courseid) {
                 return [
                     'label' => get_string('export' . $format, 'local_abcld'),
-                    'url' => (new \moodle_url('/local/abcld/export.php',
-                        ['courseid' => $courseid, 'format' => $format]))->out(false),
+                    'url' => (new \moodle_url(
+                        '/local/abcld/export.php',
+                        ['courseid' => $courseid, 'format' => $format]
+                    ))->out(false),
                 ];
             }, ['pdf', 'csv', 'json']),
             'canmanage' => $this->canmanage,
@@ -202,11 +210,15 @@ class storyboard implements \renderable, \templatable {
             'hasadvice' => !empty($advice),
             'weeks' => $weeks,
             'chart' => $chart,
-            'addweekurl' => (new \moodle_url('/local/abcld/card.php',
-                ['courseid' => $courseid, 'week' => $maxweek + 1]))->out(false),
+            'addweekurl' => (new \moodle_url(
+                '/local/abcld/card.php',
+                ['courseid' => $courseid, 'week' => $maxweek + 1]
+            ))->out(false),
             'addurl' => (new \moodle_url('/local/abcld/card.php', ['courseid' => $courseid]))->out(false),
-            'generateurl' => (new \moodle_url('/local/abcld/index.php',
-                ['courseid' => $courseid, 'action' => 'generate']))->out(false),
+            'generateurl' => (new \moodle_url(
+                '/local/abcld/index.php',
+                ['courseid' => $courseid, 'action' => 'generate']
+            ))->out(false),
         ];
     }
 }

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld\form;
 
 defined('MOODLE_INTERNAL') || die();
@@ -29,7 +28,6 @@ require_once($CFG->libdir . '/formslib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class import_form extends \moodleform {
-
     /**
      * Form definition.
      */
@@ -39,13 +37,22 @@ class import_form extends \moodleform {
         $mform->addElement('hidden', 'courseid');
         $mform->setType('courseid', PARAM_INT);
 
-        $mform->addElement('filepicker', 'file', get_string('importfile', 'local_abcld'), null,
-            ['accepted_types' => ['.json', '.csv'], 'maxbytes' => 2 * 1024 * 1024]);
+        $mform->addElement(
+            'filepicker',
+            'file',
+            get_string('importfile', 'local_abcld'),
+            null,
+            ['accepted_types' => ['.json', '.csv'], 'maxbytes' => 2 * 1024 * 1024]
+        );
         $mform->addRule('file', null, 'required');
         $mform->addHelpButton('file', 'importfile', 'local_abcld');
 
-        $mform->addElement('advcheckbox', 'replace', get_string('importreplace', 'local_abcld'),
-            get_string('importreplacedesc', 'local_abcld'));
+        $mform->addElement(
+            'advcheckbox',
+            'replace',
+            get_string('importreplace', 'local_abcld'),
+            get_string('importreplacedesc', 'local_abcld')
+        );
 
         $this->add_action_buttons(true, get_string('import', 'local_abcld'));
     }

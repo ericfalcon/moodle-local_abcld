@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld;
 
 /**
@@ -26,7 +25,6 @@ namespace local_abcld;
  * @covers     \local_abcld\course_generator
  */
 final class course_generator_test extends \advanced_testcase {
-
     /**
      * Every learning type produces a hidden activity, and a second run creates nothing.
      */
@@ -89,8 +87,11 @@ final class course_generator_test extends \advanced_testcase {
         $this->setAdminUser();
 
         $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 3]);
-        course_update_section($course, $DB->get_record('course_sections', ['course' => $course->id, 'section' => 2]),
-            ['name' => 'The risks']);
+        course_update_section(
+            $course,
+            $DB->get_record('course_sections', ['course' => $course->id, 'section' => 2]),
+            ['name' => 'The risks']
+        );
         $design = manager::get_design($course);
         manager::save_card($design->id, (object) ['title' => 'a', 'type' => 'practice', 'duration' => 5, 'week' => 2]);
 
@@ -132,7 +133,15 @@ final class course_generator_test extends \advanced_testcase {
         $sectionid = $DB->get_field('local_abcld_card', 'sectionid', ['id' => $id]);
         $this->assertNotEmpty($sectionid);
 
-        move_section_to($course, 1, 3);
+        if (method_exists('core_courseformat\local\sectionactions', 'move_after')) {
+            $modinfo = get_fast_modinfo($course);
+            \core_courseformat\formatactions::section($course)->move_after(
+                $modinfo->get_section_info(1),
+                $modinfo->get_section_info(3)
+            );
+        } else {
+            move_section_to($course, 1, 3);
+        }
         rebuild_course_cache($course->id, true);
         $card = manager::get_course_cards($course, $design)[0];
         $this->assertEquals(3, $card->week);

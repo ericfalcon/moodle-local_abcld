@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace local_abcld\external;
 
 use core_external\external_api;
@@ -31,7 +30,6 @@ use local_abcld\manager;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class move_card extends external_api {
-
     /**
      * Parameters.
      *
@@ -56,8 +54,10 @@ class move_card extends external_api {
      * @return array
      */
     public static function execute(int $courseid, int $cardid, int $week, int $position): array {
-        $params = self::validate_parameters(self::execute_parameters(),
-            ['courseid' => $courseid, 'cardid' => $cardid, 'week' => $week, 'position' => $position]);
+        $params = self::validate_parameters(
+            self::execute_parameters(),
+            ['courseid' => $courseid, 'cardid' => $cardid, 'week' => $week, 'position' => $position]
+        );
         $course = get_course($params['courseid']);
         $context = \context_course::instance($course->id);
         self::validate_context($context);

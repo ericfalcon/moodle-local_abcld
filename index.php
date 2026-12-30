@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * ABC Learning Design storyboard for a course.
  *
@@ -73,14 +72,20 @@ if ($action === 'generate') {
         foreach ($result['errors'] as $error) {
             \core\notification::add($error, \core\output\notification::NOTIFY_WARNING);
         }
-        redirect(new moodle_url('/course/view.php', ['id' => $courseid]),
+        redirect(
+            new moodle_url('/course/view.php', ['id' => $courseid]),
             get_string('generated', 'local_abcld', (object) $result),
-            null, \core\output\notification::NOTIFY_INFO);
+            null,
+            \core\output\notification::NOTIFY_INFO
+        );
     }
     echo $OUTPUT->header();
     echo $OUTPUT->confirm(
-        get_string('generateconfirm', 'local_abcld') . html_writer::tag('p', get_string('generatehelp', 'local_abcld'),
-            ['class' => 'text-muted small']),
+        get_string('generateconfirm', 'local_abcld') . html_writer::tag(
+            'p',
+            get_string('generatehelp', 'local_abcld'),
+            ['class' => 'text-muted small']
+        ),
         new moodle_url($url, ['action' => 'generate', 'confirm' => 1, 'sesskey' => sesskey()]),
         $url
     );
@@ -95,8 +100,12 @@ echo $OUTPUT->heading(get_string('pluginname', 'local_abcld'));
 echo html_writer::tag('p', get_string('intro', 'local_abcld'), ['class' => 'text-muted']);
 
 $cards = \local_abcld\manager::get_course_cards($course, $design);
-$renderable = new \local_abcld\output\storyboard($course, $cards, $canmanage,
-    \local_abcld\manager::get_unit_names($design));
+$renderable = new \local_abcld\output\storyboard(
+    $course,
+    $cards,
+    $canmanage,
+    \local_abcld\manager::get_unit_names($design)
+);
 echo $OUTPUT->render_from_template('local_abcld/storyboard', $renderable->export_for_template($OUTPUT));
 
 echo $OUTPUT->footer();

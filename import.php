@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 /**
  * Import an ABC Scéno file into the storyboard.
  *
@@ -54,8 +53,12 @@ if ($data = $form->get_data()) {
         $parsed = \local_abcld\interchange::parse((string) $form->get_file_content('file'));
         \local_abcld\manager::sync_sections($course, $design->id);
         $result = \local_abcld\manager::import($design, $parsed, !empty($data->replace));
-        redirect($returnurl, get_string('imported', 'local_abcld', (object) $result), null,
-            \core\output\notification::NOTIFY_SUCCESS);
+        redirect(
+            $returnurl,
+            get_string('imported', 'local_abcld', (object) $result),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     } catch (\moodle_exception $e) {
         if ($e->module !== 'local_abcld') {
             throw $e;

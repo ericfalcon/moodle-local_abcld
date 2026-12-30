@@ -136,6 +136,68 @@ class manager {
     }
 
     /**
+     * Cards of a course storyboard, after following the changes made to the course sections.
+     *
+     * @param \stdClass $course
+     * @param \stdClass $design
+     * @return \stdClass[]
+     */
+    public static function get_course_cards(\stdClass $course, \stdClass $design): array {
+        self::sync_sections($course, $design->id);
+        outcomes::pull($course, $design->id);
+        return self::get_cards($design->id);
+    }
+
+    /**
+     * Keep every card with its section: cards follow a moved section, and cards whose
+     * section was deleted are set aside after the last section.
+     *
+     * @param \stdClass $course
+     * @param int $designid
+     */
+    public static function sync_sections(\stdClass $course, int $designid): void {
+        global $DB;
+        $sections = self::get_course_sections($course);
+        if (!$sections) {
+            return;
+        }
+        $byid = [];
+        foreach ($sections as $number => $section) {
+            $byid[$section->id] = $number;
+        }
+        $aside = max(array_keys($sections)) + 1;
+        foreach (self::get_cards($designid) as $card) {
+            $update = [];
+            if ($card->sectionid && isset($byid[$card->sectionid])) {
+                $update = ['week' => $byid[$card->sectionid]];
+            } else if ($card->sectionid) {
+                $update = ['week' => $aside, 'sectionid' => 0];
+            } else if (isset($sections[$card->week])) {
+                $update = ['sectionid' => $sections[$card->week]->id];
+            }
+            foreach ($update as $field => $value) {
+                if ($card->$field != $value) {
+                    $DB->set_field('local_abcld_card', $field, $value, ['id' => $card->id]);
+                }
+            }
+        }
+    }
+
+    /**
+     * Attach a card to the section that currently has its column number.
+     *
+     * @param int $designid
+     * @param int $cardid
+     */
+    protected static function attach_section(int $designid, int $cardid): void {
+        global $DB;
+        $courseid = $DB->get_field('local_abcld_design', 'courseid', ['id' => $designid], MUST_EXIST);
+        $week = (int) $DB->get_field('local_abcld_card', 'week', ['id' => $cardid], MUST_EXIST);
+        $sections = self::get_course_sections(get_course($courseid));
+        $DB->set_field('local_abcld_card', 'sectionid', isset($sections[$week]) ? $sections[$week]->id : 0, ['id' => $cardid]);
+    }
+
+    /**
      * Cards of a storyboard, ordered by week then position.
      *
      * @param int $designid
@@ -178,6 +240,7 @@ class manager {
         $record = (object) [
             'objective' => $data->objective ?? '',
             'modality' => $modality,
+            'activity' => $data->activity ?? '',
             'designid' => $designid,
             'title' => $data->title,
             'description' => $data->description ?? '',
@@ -197,6 +260,9 @@ class manager {
             $record->timecreated = $now;
             $id = $DB->insert_record('local_abcld_card', $record);
         }
+        self::attach_section($designid, $id);
+        $courseid = $DB->get_field('local_abcld_design', 'courseid', ['id' => $designid], MUST_EXIST);
+        outcomes::sync_card(get_course($courseid), (int) $id);
         $DB->set_field('local_abcld_design', 'timemodified', $now, ['id' => $designid]);
         return $id;
     }
@@ -220,6 +286,7 @@ class manager {
             [$designid, $week, $cardid], 'sortorder, id', 'id'));
         array_splice($ids, max(0, min($position, count($ids))), 0, [$cardid]);
         $DB->set_field('local_abcld_card', 'week', $week, ['id' => $cardid]);
+        self::attach_section($designid, $cardid);
         foreach ($ids as $order => $id) {
             $DB->set_field('local_abcld_card', 'sortorder', $order, ['id' => $id]);
         }

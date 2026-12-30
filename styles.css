@@ -27,3 +27,4 @@
 .local-abcld .abcld-cards.abcld-dragover { outline: 2px dashed #6c757d; outline-offset: 2px; }
 .local-abcld .abcld-card.abcld-dragging { opacity: .4; }
 .local-abcld .abcld-card-objective { font-size: .85rem; font-style: italic; }
+.local-abcld .abcld-card-activity { font-size: .8rem; font-weight: 600; opacity: .75; }

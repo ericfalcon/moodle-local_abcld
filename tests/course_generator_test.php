@@ -117,4 +117,157 @@ final class course_generator_test extends \advanced_testcase {
         }
         $this->assertEquals(['a' => 2, 'b' => 5], $names);
     }
+
+    /**
+     * Cards follow their section when it moves, and are set aside when it is deleted.
+     */
+    public function test_cards_follow_sections(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 3]);
+        $design = manager::get_design($course);
+        $id = manager::save_card($design->id, (object) ['title' => 'a', 'type' => 'practice', 'duration' => 5, 'week' => 1]);
+        $sectionid = $DB->get_field('local_abcld_card', 'sectionid', ['id' => $id]);
+        $this->assertNotEmpty($sectionid);
+
+        move_section_to($course, 1, 3);
+        rebuild_course_cache($course->id, true);
+        $card = manager::get_course_cards($course, $design)[0];
+        $this->assertEquals(3, $card->week);
+        $this->assertEquals($sectionid, $card->sectionid);
+
+        course_delete_section($course, $DB->get_record('course_sections', ['id' => $sectionid]), true);
+        rebuild_course_cache($course->id, true);
+        $card = manager::get_course_cards($course, $design)[0];
+        $this->assertEquals(3, $card->week);
+        $this->assertEquals(0, $card->sectionid);
+    }
+
+    /**
+     * Every available module is either created from its form defaults or reported with a link,
+     * and a failure leaves nothing behind.
+     */
+    public function test_generate_any_available_module(): void {
+        global $DB;
+        $this->resetAfterTest();
+        // A failed module is rolled back: PHPUnit must not wrap the test in its own transaction.
+        $this->preventResetByRollback();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 1]);
+        $design = manager::get_design($course);
+        $options = activities::options($course);
+        $this->assertArrayHasKey('quiz', $options);
+        $this->assertArrayNotHasKey('subsection', $options);
+        foreach (array_keys($options) as $module) {
+            manager::save_card($design->id, (object) [
+                'title' => 'Card ' . $module, 'type' => 'practice', 'duration' => 5, 'week' => 1,
+                'activity' => $module, 'description' => 'Text']);
+        }
+
+        $result = course_generator::generate($course, $design);
+        $this->assertSame(0, $DB->count_records('course_modules', ['instance' => 0]));
+        $created = [];
+        foreach (get_fast_modinfo($course)->get_cms() as $cm) {
+            $created[] = $cm->modname;
+        }
+        $failed = array_diff(array_keys($options), $created);
+        fwrite(STDERR, "\nCREATED: " . implode(' ', $created) . "\nMANUAL: " . implode(' ', $failed) . "\n");
+        $this->assertEquals(count($options), $result['created'] + $result['failed']);
+        $this->assertEquals(count($created), $result['created']);
+        $this->assertEquals(count($created), $DB->count_records('course_modules', ['course' => $course->id]));
+        foreach (['page', 'forum', 'assign', 'quiz'] as $module) {
+            $this->assertContains($module, $created);
+        }
+        foreach (['h5pactivity', 'scorm', 'url'] as $module) {
+            if (isset($options[$module])) {
+                $this->assertContains($module, $failed);
+            }
+        }
+    }
+
+    /**
+     * With outcomes enabled, objectives become course outcomes linked to the generated activities.
+     *
+     * @covers \local_abcld\outcomes
+     */
+    public function test_objectives_become_outcomes(): void {
+        global $CFG, $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $CFG->enableoutcomes = 1;
+        $course = $this->getDataGenerator()->create_course(['format' => 'topics', 'numsections' => 1]);
+        $design = manager::get_design($course);
+        $data = ['title' => 'a', 'type' => 'production', 'duration' => 5, 'week' => 1, 'objective' => 'Spot a risk'];
+        $id = manager::save_card($design->id, (object) $data);
+        // Same objective on a second card: one outcome only.
+        manager::save_card($design->id, (object) (['title' => 'b', 'objective' => 'spot a  risk'] + $data));
+        $this->assertEquals(1, $DB->count_records('grade_outcomes', ['courseid' => $course->id]));
+
+        // A reworded objective shared with another card creates a new outcome.
+        manager::save_card($design->id, (object) (['id' => $id, 'objective' => 'Rank the risks'] + $data));
+        $this->assertEquals(2, $DB->count_records('grade_outcomes', ['courseid' => $course->id]));
+        // Rewording it again renames that outcome: nothing else uses it.
+        manager::save_card($design->id, (object) (['id' => $id, 'objective' => 'Rank risks'] + $data));
+        $this->assertEquals(2, $DB->count_records('grade_outcomes', ['courseid' => $course->id]));
+        $outcomeid = $DB->get_field('local_abcld_card', 'outcomeid', ['id' => $id]);
+        $this->assertSame('Rank risks', $DB->get_field('grade_outcomes', 'fullname', ['id' => $outcomeid]));
+
+        $result = course_generator::generate($course, $design);
+        $this->assertSame([], $result['errors']);
+        $linked = $DB->count_records_select('grade_items', 'courseid = ? AND outcomeid IS NOT NULL', [$course->id]);
+        if ($DB->get_manager()->table_exists('grade_outcomes_modules')) {
+            $linked += $DB->count_records('grade_outcomes_modules');
+        }
+        $this->assertEquals(2, $linked);
+    }
+
+    /**
+     * Without outcomes on the site, nothing is created.
+     *
+     * @covers \local_abcld\outcomes
+     */
+    public function test_no_outcomes_when_disabled(): void {
+        global $CFG, $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $CFG->enableoutcomes = 0;
+        $design = manager::get_design($this->getDataGenerator()->create_course());
+        manager::save_card($design->id, (object) [
+            'title' => 'a', 'type' => 'practice', 'duration' => 5, 'week' => 1, 'objective' => 'x']);
+        $this->assertEquals(0, $DB->count_records('grade_outcomes'));
+    }
+
+    /**
+     * Changes made to the course outcomes come back into the cards.
+     *
+     * @covers \local_abcld\outcomes
+     */
+    public function test_outcomes_sync_back(): void {
+        global $CFG, $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $CFG->enableoutcomes = 1;
+        require_once($CFG->libdir . '/gradelib.php');
+        $course = $this->getDataGenerator()->create_course();
+        $design = manager::get_design($course);
+        $data = (object) ['title' => 'a', 'type' => 'practice', 'duration' => 5, 'week' => 1, 'objective' => 'Old text'];
+        $id = manager::save_card($design->id, $data);
+        $outcomeid = $DB->get_field('local_abcld_card', 'outcomeid', ['id' => $id]);
+
+        $outcome = \grade_outcome::fetch(['id' => $outcomeid]);
+        $outcome->fullname = 'New text from Moodle';
+        $outcome->update();
+        $this->assertSame('New text from Moodle', manager::get_course_cards($course, $design)[0]->objective);
+        $this->assertSame([], outcomes::uncovered($course, manager::get_cards($design->id)));
+
+        // Deleting the outcome keeps the text and does not create it again.
+        \grade_outcome::fetch(['id' => $outcomeid])->delete();
+        $card = manager::get_course_cards($course, $design)[0];
+        $this->assertSame('New text from Moodle', $card->objective);
+        $this->assertEquals(0, $card->outcomeid);
+        $this->assertSame(0, outcomes::sync_card($course, $id));
+        $this->assertEquals(0, $DB->count_records('grade_outcomes', ['courseid' => $course->id]));
+    }
 }

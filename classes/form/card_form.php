@@ -51,6 +51,19 @@ class card_form extends \moodleform {
         $mform->addElement('select', 'type', get_string('cardtype', 'local_abcld'), types::get_names());
         $mform->addHelpButton('type', 'cardtype', 'local_abcld');
 
+        $activities = ['' => get_string('activityauto', 'local_abcld')] + $this->_customdata['activities'];
+        $mform->addElement('select', 'activity', get_string('cardactivity', 'local_abcld'), $activities);
+        $mform->addHelpButton('activity', 'cardactivity', 'local_abcld');
+
+        if ($this->_customdata['outcomes']) {
+            $mform->addElement('select', 'courseoutcome', get_string('courseoutcome', 'local_abcld'),
+                [0 => get_string('courseoutcomenone', 'local_abcld')] + $this->_customdata['outcomes']);
+            $mform->setType('courseoutcome', PARAM_INT);
+        }
+
+        $mform->addElement('selectgroups', 'bloomverb', get_string('bloomverb', 'local_abcld'), \local_abcld\bloom::options());
+        $mform->addHelpButton('bloomverb', 'bloomverb', 'local_abcld');
+
         $mform->addElement('textarea', 'objective', get_string('cardobjective', 'local_abcld'),
             ['rows' => 2, 'cols' => 60]);
         $mform->setType('objective', PARAM_TEXT);

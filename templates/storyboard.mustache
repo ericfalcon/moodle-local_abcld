@@ -39,7 +39,7 @@
         "legend": [{"key": "acquisition", "name": "Acquisition", "description": "Reading, watching, listening", "minutes": 60, "percent": 67}],
         "weeks": [{"number": 1, "label": "Week 1", "totalminutes": 90, "addurl": "#", "hascards": true,
             "cards": [{"id": 1, "title": "Watch the intro video", "description": "10 min video", "hasdescription": true,
-                "type": "acquisition", "typename": "Acquisition", "modalityname": "Asynchronous", "hasobjective": true, "objective": "Understand the basics", "duration": 60, "editurl": "#", "deleteurl": "#"}]}],
+                "type": "acquisition", "typename": "Acquisition", "activityname": "Page", "modalityname": "Asynchronous", "hasobjective": true, "objective": "Understand the basics", "duration": 60, "editurl": "#", "deleteurl": "#"}]}],
         "chart": [{"label": "Week 1", "totalminutes": 90, "width": 100,
             "segments": [{"type": "acquisition", "title": "Acquisition: 60 min", "grow": 60}]}]
     }
@@ -82,6 +82,7 @@
             <div class="abcld-card abcld-type-{{type}} mb-2" data-cardid="{{id}}"{{#canmanage}} draggable="true"{{/canmanage}}>
                 <div class="abcld-card-type">{{typename}} · {{modalityname}} · {{duration}} {{#str}} minutes, local_abcld {{/str}}</div>
                 <div class="abcld-card-title">{{title}}</div>
+                {{#activityname}}<div class="abcld-card-activity">{{activityname}}</div>{{/activityname}}
                 {{#hasobjective}}<div class="abcld-card-objective">{{objective}}</div>{{/hasobjective}}
                 {{#hasdescription}}<div class="abcld-card-desc">{{description}}</div>{{/hasdescription}}
                 {{#canmanage}}

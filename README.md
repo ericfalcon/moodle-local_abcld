@@ -6,7 +6,10 @@ Storyboard de cours selon la méthode ABC Learning Design, et création de la st
 
 - Les colonnes du storyboard sont les sections existantes du cours (ou semaines, selon le format). Cartes d'activité réparties dans ces colonnes, avec les six types d'apprentissage, la modalité, la durée et l'objectif.
 - Glisser-déposer, analyse et conseils d'équilibre, graphique des types dans le temps.
-- « Générer le cours » : une section par colonne et une activité masquée par carte (Page, Forum ou Devoir).
+- « Générer le cours » : les sections manquantes et une activité masquée par carte, au choix parmi les activités disponibles sur le site, plugins tiers compris. Celles qui demandent un fichier ou une adresse sont à ajouter à la main.
+- Les cartes suivent les sections réordonnées.
+- Verbes de la taxonomie de Bloom révisée (2001) proposés pour rédiger les objectifs.
+- Si les objectifs (outcomes) sont activés sur le site, les objectifs sont synchronisés dans les deux sens : ceux des cartes sont ajoutés au cours et reliés aux activités générées ; un objectif reformulé dans Moodle met à jour sa carte ; les objectifs existants sont proposés dans les cartes. Rien n'est supprimé automatiquement.
 - Import et export compatibles [ABC Scéno](https://abc-sceno.forge.apps.education.fr/) (JSON, CSV), export PDF.
 
 ## Installation
@@ -31,7 +34,7 @@ Puis, dans les deux cas :
 php admin/cli/upgrade.php
 ```
 
-Le plugin se trouve ensuite dans chaque cours, menu « Plus » > « ABC Learning Design ».
+Le plugin se trouve ensuite dans chaque cours, menu « Plus » > « ABC Learning Design », et en mode édition sous forme de bouton en haut de la page du cours.
 
 ## État
 

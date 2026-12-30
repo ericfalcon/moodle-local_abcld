@@ -60,5 +60,28 @@ function xmldb_local_abcld_upgrade($oldversion) {
         }
         upgrade_plugin_savepoint(true, 2026123003, 'local', 'abcld');
     }
+    if ($oldversion < 2026123005) {
+        $table = new xmldb_table('local_abcld_card');
+        $field = new xmldb_field('activity', XMLDB_TYPE_CHAR, '100', null, null, null, null, 'modality');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        // Existing cards are attached to their section the first time the storyboard is read.
+        $field = new xmldb_field('sectionid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'duration');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        foreach (['outcomeid' => '10', 'outcomecreated' => '1'] as $name => $length) {
+            $field = new xmldb_field($name, XMLDB_TYPE_INTEGER, $length, null, XMLDB_NOTNULL, null, '0', 'activity');
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        $field = new xmldb_field('outcomesynced', XMLDB_TYPE_TEXT, null, null, null, null, null, 'outcomecreated');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026123005, 'local', 'abcld');
+    }
     return true;
 }

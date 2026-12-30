@@ -44,6 +44,11 @@ $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context
 $PAGE->navbar->add(get_string('pluginname', 'local_abcld'), $returnurl);
 
 $design = \local_abcld\manager::get_design($course);
+// Follow the changes made in the course before editing.
+\local_abcld\manager::get_course_cards($course, $design);
+$outcomes = array_map(function ($outcome) {
+    return format_string($outcome->fullname);
+}, \local_abcld\outcomes::available($course));
 
 // The sections of the course, any further column already used, and one new column.
 $sections = \local_abcld\manager::get_course_sections($course);
@@ -56,7 +61,12 @@ for ($number = 1; $number <= min(100, $last + 1); $number++) {
     $columns[$number] = \local_abcld\manager::column_title($course, $number);
 }
 
-$form = new \local_abcld\form\card_form($PAGE->url, ['course' => $course, 'columns' => $columns]);
+$form = new \local_abcld\form\card_form($PAGE->url, [
+    'course' => $course,
+    'columns' => $columns,
+    'activities' => \local_abcld\activities::options($course),
+    'outcomes' => $outcomes,
+]);
 if ($cardid) {
     $form->set_data(\local_abcld\manager::get_card($cardid, $design->id));
 } else {
@@ -67,9 +77,16 @@ if ($form->is_cancelled()) {
     redirect($returnurl);
 }
 if ($data = $form->get_data()) {
+    // An existing course outcome picked in the list replaces the typed objective.
+    $picked = \local_abcld\outcomes::available($course)[(int) ($data->courseoutcome ?? 0)] ?? null;
+    if ($picked) {
+        $data->objective = $picked->fullname;
+    }
     \local_abcld\manager::save_card($design->id, $data);
     redirect($returnurl, get_string('cardsaved', 'local_abcld'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
+
+$PAGE->requires->js_amd_inline(\local_abcld\bloom::javascript());
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string($cardid ? 'editcard' : 'addcard', 'local_abcld'));

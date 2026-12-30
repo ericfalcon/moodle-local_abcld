@@ -52,6 +52,7 @@ $error = null;
 if ($data = $form->get_data()) {
     try {
         $parsed = \local_abcld\interchange::parse((string) $form->get_file_content('file'));
+        \local_abcld\manager::sync_sections($course, $design->id);
         $result = \local_abcld\manager::import($design, $parsed, !empty($data->replace));
         redirect($returnurl, get_string('imported', 'local_abcld', (object) $result), null,
             \core\output\notification::NOTIFY_SUCCESS);

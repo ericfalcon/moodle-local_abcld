@@ -62,6 +62,7 @@ class storyboard implements \renderable, \templatable {
      */
     public function export_for_template(\renderer_base $output): array {
         $names = types::get_names();
+        $options = \local_abcld\activities::options($this->course);
         $modalitynames = types::get_modality_names();
         $stats = manager::compute_stats($this->cards);
         $courseid = $this->course->id;
@@ -106,6 +107,12 @@ class storyboard implements \renderable, \templatable {
             ];
         }
 
+        // Course outcomes that no activity works towards yet.
+        foreach ($this->cards ? \local_abcld\outcomes::uncovered($this->course, $this->cards) : [] as $name) {
+            $advice[] = ['warning' => false, 'editurl' => '',
+                'message' => get_string('advice_uncovered', 'local_abcld', format_string($name))];
+        }
+
         $maxweektotal = 0;
         foreach ($stats['weeks'] as $w) {
             $maxweektotal = max($maxweektotal, $w['total']);
@@ -128,6 +135,7 @@ class storyboard implements \renderable, \templatable {
                     'hasdescription' => trim((string) $card->description) !== '',
                     'type' => $card->type,
                     'typename' => $names[$card->type],
+                    'activityname' => $options[\local_abcld\activities::for_card($card, $options)] ?? '',
                     'modalityname' => $modalitynames[$card->modality] ?? '',
                     'objective' => s($card->objective),
                     'hasobjective' => trim((string) $card->objective) !== '',

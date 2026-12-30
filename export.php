@@ -35,7 +35,7 @@ $context = context_course::instance($courseid);
 require_capability('local/abcld:view', $context);
 
 $design = \local_abcld\manager::get_design($course);
-$cards = \local_abcld\manager::get_cards($design->id);
+$cards = \local_abcld\manager::get_course_cards($course, $design);
 $units = \local_abcld\manager::get_sequence_names($course, $design);
 $weekly = \local_abcld\manager::uses_weeks($course);
 $filename = clean_filename('abc-' . $course->shortname) ?: 'abc-storyboard';

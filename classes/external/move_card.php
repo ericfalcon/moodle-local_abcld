@@ -64,6 +64,7 @@ class move_card extends external_api {
         require_capability('local/abcld:manage', $context);
 
         $design = manager::get_design($course);
+        manager::sync_sections($course, $design->id);
         manager::move_card($design->id, $params['cardid'], $params['week'], $params['position']);
         return ['success' => true];
     }

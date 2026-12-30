@@ -94,7 +94,7 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('pluginname', 'local_abcld'));
 echo html_writer::tag('p', get_string('intro', 'local_abcld'), ['class' => 'text-muted']);
 
-$cards = \local_abcld\manager::get_cards($design->id);
+$cards = \local_abcld\manager::get_course_cards($course, $design);
 $renderable = new \local_abcld\output\storyboard($course, $cards, $canmanage,
     \local_abcld\manager::get_unit_names($design));
 echo $OUTPUT->render_from_template('local_abcld/storyboard', $renderable->export_for_template($OUTPUT));

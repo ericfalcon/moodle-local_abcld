@@ -45,3 +45,10 @@ function local_abcld_extend_navigation_course(navigation_node $navigation, stdCl
         new pix_icon('i/report', '')
     );
 }
+
+/**
+ * Legacy output callback, used before Moodle 4.4 (later versions use db/hooks.php).
+ */
+function local_abcld_before_footer() {
+    \local_abcld\course_button::add();
+}

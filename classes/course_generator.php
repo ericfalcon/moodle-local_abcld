@@ -21,7 +21,7 @@ namespace local_abcld;
  * Turns a storyboard into course sections and hidden activities.
  *
  * Each storyboard column becomes a course section (named by the course format); each card becomes one hidden activity whose
- * module depends on the card learning type. Cards already generated are skipped.
+ * module is the one chosen on the card, or suggested by its learning type. Cards already generated are skipped.
  *
  * @package    local_abcld
  * @copyright  2026 Eric Falcon
@@ -29,14 +29,13 @@ namespace local_abcld;
  */
 class course_generator {
 
-    /** @var string[] Activity module used for each learning type. */
-    const MODULE_MAP = [
-        'acquisition' => 'page',
-        'investigation' => 'page',
-        'collaboration' => 'forum',
-        'discussion' => 'forum',
-        'practice' => 'assign',
-        'production' => 'assign',
+    /** @var array[] Values some modules read although their form does not export them. */
+    const FALLBACKS = [
+        'bigbluebuttonbn' => ['type' => 0],
+        'folder' => ['files' => 0],
+        'resource' => ['files' => 0],
+        'lesson' => ['mediafile' => 0],
+        'workshop' => ['gradecategory' => 0, 'gradinggradecategory' => 0],
     ];
 
     /**
@@ -54,7 +53,7 @@ class course_generator {
             throw new \moodle_exception('formatnosections', 'local_abcld');
         }
         $result = ['created' => 0, 'skipped' => 0, 'failed' => 0, 'errors' => []];
-        $cards = manager::get_cards($design->id);
+        $cards = manager::get_course_cards($course, $design);
         if (!$cards) {
             return $result;
         }
@@ -77,19 +76,43 @@ class course_generator {
             }
         }
 
+        // Cards in new columns now have a section to belong to.
+        manager::sync_sections($course, $design->id);
+        $options = activities::options($course);
+
         foreach ($cards as $card) {
+            // Also covers objectives written before outcomes were enabled.
+            outcomes::sync_card($course, (int) $card->id);
             if ($card->cmid && $DB->record_exists('course_modules', ['id' => $card->cmid, 'deletioninprogress' => 0])) {
                 $result['skipped']++;
                 continue;
             }
+            $modulename = activities::for_card($card, $options);
+            if ($modulename === '') {
+                $result['failed']++;
+                $result['errors'][] = get_string('generateunavailable', 'local_abcld', format_string($card->title));
+                continue;
+            }
             try {
-                $cmid = self::create_activity($course, $card);
+                $transaction = $DB->start_delegated_transaction();
+                $cmid = self::create_activity($course, $card, $modulename);
                 $DB->set_field('local_abcld_card', 'cmid', $cmid, ['id' => $card->id]);
+                $transaction->allow_commit();
                 $result['created']++;
             } catch (\Throwable $e) {
+                // Also closes the transactions the module left open, so the next card can be created.
+                if ($DB->is_transaction_started()) {
+                    $DB->force_transaction_rollback();
+                }
+                // The activity needs something only the teacher can provide: offer the form.
+                $url = new \moodle_url('/course/modedit.php',
+                    ['add' => $modulename, 'course' => $course->id, 'section' => (int) $card->week, 'return' => 0, 'sr' => 0]);
                 $result['failed']++;
-                $result['errors'][] = get_string('generatefailed', 'local_abcld',
-                    (object) ['title' => format_string($card->title), 'error' => $e->getMessage()]);
+                $result['errors'][] = get_string('generatemanual', 'local_abcld', (object) [
+                    'title' => format_string($card->title),
+                    'module' => $options[$modulename],
+                    'url' => $url->out(true),
+                ]);
             }
         }
         rebuild_course_cache($course->id, true);
@@ -101,14 +124,14 @@ class course_generator {
      *
      * @param \stdClass $course
      * @param \stdClass $card
+     * @param string $modulename
      * @return int Course module id.
      */
-    protected static function create_activity(\stdClass $course, \stdClass $card): int {
+    protected static function create_activity(\stdClass $course, \stdClass $card, string $modulename): int {
         global $CFG;
         require_once($CFG->libdir . '/resourcelib.php');
         require_once($CFG->dirroot . '/mod/forum/lib.php');
 
-        $modulename = self::MODULE_MAP[$card->type];
         $intro = trim((string) $card->description) === '' ? '' : nl2br(s($card->description));
         if (trim((string) $card->objective) !== '') {
             $intro = '<p><strong>' . get_string('cardobjective', 'local_abcld') . ' :</strong> ' . s($card->objective) . '</p>' . $intro;
@@ -123,6 +146,10 @@ class course_generator {
             'name' => $card->title,
             'introeditor' => ['text' => $intro, 'format' => FORMAT_HTML, 'itemid' => 0],
         ];
+
+        if (!in_array($modulename, ['page', 'forum', 'assign'])) {
+            $info = self::from_form_defaults($course, $modulename, $info);
+        }
 
         switch ($modulename) {
             case 'page':
@@ -154,7 +181,114 @@ class course_generator {
                 break;
         }
 
+        // Link the activity to the course outcome made from the learning objective.
+        $outcomeid = outcomes::sync_card($course, (int) $card->id);
+        if ($outcomeid && plugin_supports('mod', $modulename, FEATURE_GRADE_OUTCOMES, true)) {
+            $info->{'outcome_' . $outcomeid} = 1;
+        }
+
         $created = create_module($info);
         return (int) $created->coursemodule;
+    }
+
+    /**
+     * Complete the data of any other module with the defaults of its own settings form.
+     *
+     * @param \stdClass $course
+     * @param string $modulename
+     * @param \stdClass $info Name, description and position of the activity.
+     * @return \stdClass
+     * @throws \moodle_exception when the module requires something with no default (file, URL...).
+     */
+    protected static function from_form_defaults(\stdClass $course, string $modulename, \stdClass $info): \stdClass {
+        global $CFG, $COURSE, $PAGE;
+        require_once($CFG->dirroot . '/course/modlib.php');
+
+        // Activity forms read the current course from the globals.
+        if ($COURSE->id != $course->id) {
+            $PAGE->set_course($course);
+        }
+
+        [, , $section, $cm, $data] = prepare_new_moduleinfo_data($course, $modulename, $info->section);
+        require_once(\core_component::get_component_directory('mod_' . $modulename) . '/mod_form.php');
+        $classname = 'mod_' . $modulename . '_mod_form';
+        // A submitted form sends these as integers, not as empty strings.
+        $data->instance = 0;
+        $data->coursemodule = 0;
+        $data->id = 0;
+        $form = new $classname($data, $section->section, $cm, $course);
+        $form->set_data($data);
+
+        $property = new \ReflectionProperty(\moodleform::class, '_form');
+        $property->setAccessible(true);
+        $quickform = $property->getValue($form);
+        $form->definition_after_data();
+
+        $values = array_merge((array) $data, $quickform->exportValues());
+        foreach ((array) $info as $key => $value) {
+            $values[$key] = $value;
+        }
+        if (isset($data->introeditor['itemid'])) {
+            $values['introeditor']['itemid'] = $data->introeditor['itemid'];
+        }
+
+        $values = self::complete_editors($values);
+        $values += self::FALLBACKS[$modulename] ?? [];
+        // The resource form reads this while validating.
+        $values += ['files' => 0];
+
+        // Wiki requires a first page title: use the activity name.
+        if (in_array('firstpagetitle', $quickform->_required) && empty($values['firstpagetitle'])) {
+            $values['firstpagetitle'] = $info->name;
+        }
+        foreach ($quickform->_required as $required) {
+            $value = $values[$required] ?? null;
+            if ($value === null && preg_match('/^(\w+)\[(\w+)\]$/', $required, $matches)) {
+                $value = $values[$matches[1]][$matches[2]] ?? null;
+            }
+            if (is_array($value)) {
+                $value = $value['text'] ?? $value;
+            }
+            if ($value === null || $value === '' || $value === []) {
+                throw new \moodle_exception('invaliddata', 'error', '', null, 'required: ' . $required);
+            }
+        }
+        unset($values['id']);
+        // No access restriction, in the form the validation expects.
+        if (empty($values['availabilityconditionsjson'])) {
+            $values['availabilityconditionsjson'] = json_encode(\core_availability\tree::get_root_json([]));
+        }
+        $errors = $form->validation($values + ['instance' => 0, 'coursemodule' => 0], []);
+        if ($errors) {
+            throw new \moodle_exception('invaliddata', 'error', '', null, implode(' ', $errors));
+        }
+        return (object) $values;
+    }
+
+    /**
+     * Give rich text fields the format and draft id a submitted editor would have, and
+     * copy "xxx_editor" fields to "xxx" for modules that only do so when a form is submitted.
+     *
+     * @param array $values
+     * @return array
+     */
+    protected static function complete_editors(array $values): array {
+        foreach ($values as $key => $value) {
+            if (!is_array($value)) {
+                continue;
+            }
+            if (array_key_exists('text', $value)) {
+                $value['format'] = $value['format'] ?? FORMAT_HTML;
+                $value['itemid'] = $value['itemid'] ?? 0;
+                $values[$key] = $value;
+                if (is_string($key) && substr($key, -7) === '_editor') {
+                    $base = substr($key, 0, -7);
+                    $values += [$base => (string) $value['text'], $base . 'format' => $values[$key]['format']];
+                }
+            } else {
+                $values[$key] = self::complete_editors($value);
+            }
+        }
+        return $values;
     }
 }

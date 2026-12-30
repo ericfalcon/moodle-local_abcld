@@ -138,6 +138,7 @@ class interchange {
             'description' => ['description'],
             'prod' => ['productionattendue', 'production'],
             'consignes' => ['consignes'],
+            'activitemoodle' => ['activitemoodle'],
         ];
         foreach ($header as $index => $name) {
             foreach ($aliases as $key => $names) {
@@ -247,6 +248,7 @@ class interchange {
             'modality' => $modality,
             'duration' => min(10080, max(0, (int) $duration)),
             'week' => $week,
+            'activity' => clean_param(self::text($raw['activitemoodle'] ?? ''), PARAM_PLUGIN),
         ];
     }
 
@@ -278,6 +280,7 @@ class interchange {
                 'abc' => self::TYPE_KEYS[$card->type],
                 'duree' => (string) $card->duration,
                 'objectifs' => (string) $card->objective,
+                'activitemoodle' => (string) $card->activity,
                 'description' => (string) $card->description,
             ];
         }
@@ -295,7 +298,7 @@ class interchange {
      */
     public static function to_csv(array $cards, array $units, bool $weekly): string {
         $rows = [['Séquence', 'Semaine(s)', 'Modalité', 'Activité', 'Mode ABC', 'Durée (min)',
-            'Objectifs d’apprentissage', 'Description']];
+            'Objectifs d’apprentissage', 'Description', 'Activité Moodle']];
         $positions = array_flip(self::unit_numbers($cards));
         foreach ($cards as $card) {
             $number = (int) $card->week;
@@ -308,6 +311,7 @@ class interchange {
                 $card->duration,
                 $card->objective,
                 $card->description,
+                $card->activity,
             ];
         }
         $lines = array_map(function ($row) {

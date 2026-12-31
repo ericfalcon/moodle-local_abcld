@@ -56,9 +56,9 @@ The plugin stores course design data only. It stores no personal data and sends 
 
 ## Credits
 
-ABC Learning Design was created at University College London by Clive Young and Nataša Perović
-([ABC LD](https://blogs.ucl.ac.uk/abc-ld/)), from the learning types of Diana Laurillard. Their resources are
-published under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+ABC Learning Design method by Clive Young and Nataša Perović, UCL (2015), is licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Learning types: Laurillard, D. (2012).
+Original resources at [abc-ld.org](https://abc-ld.org).
 
 This plugin is an independent implementation of the method. It is not affiliated with or endorsed by UCL.
 

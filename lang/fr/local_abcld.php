@@ -78,6 +78,7 @@ $string['charthelp'] = 'Temps d’apprentissage par semaine ou section, réparti
 $string['confirmdelete'] = 'Supprimer l’activité d’apprentissage « {$a} » ?';
 $string['courseoutcome'] = 'Objectif existant du cours';
 $string['courseoutcomenone'] = 'Aucun : utiliser l’objectif saisi ci-dessous';
+$string['credit'] = 'La méthode ABC Learning Design de Clive Young et Nataša Perović, UCL (2015), est sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Types d\'apprentissage : Laurillard, D. (2012). Ressources originales sur <a href="https://abc-ld.org">abc-ld.org</a>. Ce plugin est une réalisation indépendante, non cautionnée par UCL.';
 $string['deletenamed'] = 'Supprimer : {$a}';
 $string['dominantthreshold'] = 'Seuil de type d’apprentissage dominant (%)';
 $string['dominantthreshold_desc'] = 'Le vérificateur d’équilibre alerte quand un type d’apprentissage dépasse cette part du temps total.';

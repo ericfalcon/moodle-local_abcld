@@ -76,6 +76,7 @@ final class course_generator_test extends \advanced_testcase {
         manager::save_card($design->id, (object) [
             'title' => 'A <b>bold</b> one', 'type' => 'practice', 'duration' => 10, 'week' => 1]);
         $html = pdf_export::html($course, $design, manager::get_cards($design->id));
+        $this->assertStringContainsString('CC BY-NC-SA 4.0', $html);
         $this->assertStringContainsString('&lt;b&gt;bold', $html);
     }
 

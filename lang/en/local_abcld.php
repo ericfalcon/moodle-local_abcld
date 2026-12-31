@@ -78,6 +78,7 @@ $string['charthelp'] = 'Student learning time per week or section, split by lear
 $string['confirmdelete'] = 'Delete the learning activity "{$a}"?';
 $string['courseoutcome'] = 'Existing course outcome';
 $string['courseoutcomenone'] = 'None: use the objective typed below';
+$string['credit'] = 'ABC Learning Design method by Clive Young and Nataša Perović, UCL (2015), is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Learning types: Laurillard, D. (2012). Original resources at <a href="https://abc-ld.org">abc-ld.org</a>. This plugin is an independent implementation, not endorsed by UCL.';
 $string['deletenamed'] = 'Delete: {$a}';
 $string['dominantthreshold'] = 'Dominant learning type threshold (%)';
 $string['dominantthreshold_desc'] = 'The balance checker warns when one learning type exceeds this share of the total learning time.';

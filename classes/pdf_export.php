@@ -94,6 +94,8 @@ class pdf_export {
             }
             $html .= '</table>';
         }
+        // The method's licence asks for this acknowledgement on every printed item.
+        $html .= '<p><small>' . get_string('credit', 'local_abcld') . '</small></p>';
         return $html;
     }
 }

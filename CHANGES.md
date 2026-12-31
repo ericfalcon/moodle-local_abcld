@@ -1,6 +1,6 @@
 # Changes
 
-## 0.10.3
+## 0.10.4
 
 First public release (beta).
 
@@ -12,4 +12,5 @@ First public release (beta).
 - Two-way synchronisation of learning objectives with course outcomes.
 - ABC Scéno compatible import and export, PDF export.
 - Course backup, restore, duplication and import.
+- Acknowledgement of the method and its licence on the storyboard and the PDF.
 - Contrasted colours; dark modes of Boost and Épure, yellow on black scheme of Épure.

@@ -9,7 +9,7 @@ First public release (beta).
 - Course generation with any installed activity.
 - Cards from the activities already in a course.
 - Formative or summative assessment on each activity, with advice.
-- Export for ABC Scéno, Scenar, abc.d2i.show and the cestpassicomplexe scenario grid, UCL Learning Designer, for the UCL "ABC shape tool", as PDF or spreadsheet.
+- Export for ABC Scéno, Scenar, abc.d2i.show and the cestpassicomplexe scenario grid, UCL Learning Designer (experimental), for the UCL "ABC shape tool", as PDF or spreadsheet.
 - Activities and Bloom action verbs suggested for each learning type.
 - Two-way synchronisation of learning objectives with course outcomes.
 - Import of ABC Scéno files.

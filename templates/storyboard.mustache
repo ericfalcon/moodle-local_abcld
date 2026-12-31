@@ -40,7 +40,7 @@
         "legend": [{"key": "acquisition", "name": "Acquisition", "description": "Reading, watching, listening", "minutes": 60, "percent": 67}],
         "weeks": [{"number": 1, "label": "Week 1", "totalminutes": 90, "addurl": "#", "hascards": true,
             "cards": [{"id": 1, "title": "Watch the intro video", "description": "10 min video", "hasdescription": true,
-                "type": "acquisition", "typename": "Acquisition", "activityname": "Page", "modalityname": "Asynchronous", "hasobjective": true, "objective": "Understand the basics", "duration": 60, "editurl": "#", "deleteurl": "#", "editlabel": "Edit: Watch the intro video", "deletelabel": "Delete: Watch the intro video", "moveup": "Move up", "movedown": "Move down", "moveprevious": "Move to the previous column", "movenext": "Move to the next column"}]}],
+                "type": "acquisition", "typename": "Acquisition", "activityname": "Page", "modalityname": "Asynchronous", "assessed": true, "assessmentname": "Formative assessment", "hasobjective": true, "objective": "Understand the basics", "duration": 60, "editurl": "#", "deleteurl": "#", "editlabel": "Edit: Watch the intro video", "deletelabel": "Delete: Watch the intro video", "moveup": "Move up", "movedown": "Move down", "moveprevious": "Move to the previous column", "movenext": "Move to the next column"}]}],
         "chart": [{"label": "Week 1", "totalminutes": 90, "width": 100,
             "detail": "Acquisition: 60 min", "segments": [{"type": "acquisition", "title": "Acquisition: 60 min", "grow": 60}]}]
     }
@@ -85,6 +85,7 @@
                 <div class="abcld-card-type">{{typename}} · {{modalityname}} · {{duration}} {{#str}} minutes, local_abcld {{/str}}</div>
                 <div class="abcld-card-title">{{title}}</div>
                 {{#activityname}}<div class="abcld-card-activity">{{activityname}}</div>{{/activityname}}
+                {{#assessed}}<div class="abcld-card-assessment">{{assessmentname}}</div>{{/assessed}}
                 {{#hasobjective}}<div class="abcld-card-objective">{{objective}}</div>{{/hasobjective}}
                 {{#hasdescription}}<div class="abcld-card-desc">{{description}}</div>{{/hasdescription}}
                 {{#canmanage}}

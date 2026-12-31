@@ -62,6 +62,20 @@ class checker {
             }
         }
 
+        // A course is expected to check learning on the way and at the end.
+        if (count($cards) >= 3) {
+            $assessments = array_filter(array_map(function ($card) {
+                return $card->assessment ?? 'none';
+            }, $cards), function ($assessment) {
+                return $assessment !== 'none';
+            });
+            if (!$assessments) {
+                $advice[] = self::item('warning', get_string('advice_noassessment', 'local_abcld'));
+            } else if (!in_array('formative', $assessments, true)) {
+                $advice[] = self::item('tip', get_string('advice_noformative', 'local_abcld'));
+            }
+        }
+
         if ($stats['total'] > 0) {
             foreach (types::ALL as $type) {
                 $share = round(100 * $stats['types'][$type] / $stats['total']);

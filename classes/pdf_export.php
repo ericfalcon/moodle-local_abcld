@@ -57,6 +57,7 @@ class pdf_export {
     public static function html(\stdClass $course, \stdClass $design, array $cards): string {
         $types = types::get_names();
         $modalities = types::get_modality_names();
+        $assessments = types::get_assessment_names();
         $units = manager::get_unit_names($design);
         $sections = manager::get_course_sections($course);
         $stats = manager::compute_stats($cards);
@@ -87,7 +88,8 @@ class pdf_export {
                 . '<th width="34%"><b>' . get_string('cardobjective', 'local_abcld') . '</b></th></tr></thead>';
             foreach ($unitcards as $card) {
                 $html .= '<tr><td width="30%">' . s($card->title) . '</td>'
-                    . '<td width="14%">' . s($types[$card->type]) . '</td>'
+                    . '<td width="14%">' . s($types[$card->type])
+                    . ($card->assessment === 'none' ? '' : '<br><i>' . s($assessments[$card->assessment]) . '</i>') . '</td>'
                     . '<td width="14%">' . s($modalities[$card->modality] ?? '') . '</td>'
                     . '<td width="8%">' . (int) $card->duration . '</td>'
                     . '<td width="34%">' . nl2br(s($card->objective)) . '</td></tr>';

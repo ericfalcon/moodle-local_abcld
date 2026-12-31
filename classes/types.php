@@ -30,6 +30,32 @@ class types {
     /** @var string[] Delivery modalities. */
     const MODALITIES = ['inperson', 'synchronous', 'asynchronous'];
 
+    /** @var string[] Whether an activity is assessed, and how. */
+    const ASSESSMENTS = ['none', 'formative', 'summative'];
+
+    /**
+     * Whether the given key is a valid assessment.
+     *
+     * @param string $assessment
+     * @return bool
+     */
+    public static function is_valid_assessment(string $assessment): bool {
+        return in_array($assessment, self::ASSESSMENTS, true);
+    }
+
+    /**
+     * Localised assessment names indexed by key.
+     *
+     * @return string[]
+     */
+    public static function get_assessment_names(): array {
+        $names = [];
+        foreach (self::ASSESSMENTS as $assessment) {
+            $names[$assessment] = get_string('assessment_' . $assessment, 'local_abcld');
+        }
+        return $names;
+    }
+
     /**
      * Whether the given key is a valid modality.
      *

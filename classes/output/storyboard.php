@@ -62,6 +62,7 @@ class storyboard implements \renderable, \templatable {
         $names = types::get_names();
         $options = \local_abcld\activities::options($this->course);
         $modalitynames = types::get_modality_names();
+        $assessmentnames = types::get_assessment_names();
         $stats = manager::compute_stats($this->cards);
         $courseid = $this->course->id;
 
@@ -151,6 +152,8 @@ class storyboard implements \renderable, \templatable {
                     'typename' => $names[$card->type],
                     'activityname' => $options[\local_abcld\activities::for_card($card, $options)] ?? '',
                     'modalityname' => $modalitynames[$card->modality] ?? '',
+                    'assessed' => $card->assessment !== 'none',
+                    'assessmentname' => $assessmentnames[$card->assessment] ?? '',
                     'objective' => s($card->objective),
                     'hasobjective' => trim((string) $card->objective) !== '',
                     'duration' => $card->duration,

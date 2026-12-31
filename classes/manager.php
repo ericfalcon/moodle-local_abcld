@@ -298,10 +298,17 @@ class manager {
         if (!types::is_valid_modality($modality)) {
             throw new \coding_exception('Invalid modality: ' . $modality);
         }
+        // Keep what the card says when the caller does not know about assessment.
+        $assessment = $data->assessment
+            ?? (!empty($data->id) ? self::get_card((int) $data->id, $designid)->assessment : 'none');
+        if (!types::is_valid_assessment($assessment)) {
+            throw new \coding_exception('Invalid assessment: ' . $assessment);
+        }
         $now = time();
         $record = (object) [
             'objective' => $data->objective ?? '',
             'modality' => $modality,
+            'assessment' => $assessment,
             'activity' => $data->activity ?? '',
             'designid' => $designid,
             'title' => $data->title,

@@ -78,6 +78,9 @@ class card_form extends \moodleform {
         $mform->addElement('select', 'modality', get_string('cardmodality', 'local_abcld'), types::get_modality_names());
         $mform->setDefault('modality', 'asynchronous');
 
+        $mform->addElement('select', 'assessment', get_string('assessment', 'local_abcld'), types::get_assessment_names());
+        $mform->addHelpButton('assessment', 'assessment', 'local_abcld');
+
         $mform->addElement(
             'textarea',
             'description',
@@ -117,6 +120,9 @@ class card_form extends \moodleform {
         }
         if (!types::is_valid_modality($data['modality'])) {
             $errors['modality'] = get_string('invalidtype', 'local_abcld');
+        }
+        if (!types::is_valid_assessment($data['assessment'])) {
+            $errors['assessment'] = get_string('invalidtype', 'local_abcld');
         }
         if ((int) $data['duration'] < 0 || (int) $data['duration'] > 10080) {
             $errors['duration'] = get_string('invalidduration', 'local_abcld');

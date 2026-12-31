@@ -207,6 +207,15 @@ html.epure-a11y-scheme-yellow .local-abcld .abcld-legend-item[class*="abcld-type
     opacity: .4;
 }
 
+.local-abcld .abcld-card-assessment {
+    display: inline-block;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 0 .35rem;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
 .local-abcld .abcld-card-objective {
     font-size: .85rem;
     font-style: italic;

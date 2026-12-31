@@ -189,4 +189,46 @@ final class manager_test extends \advanced_testcase {
             $this->assertSame([], $parsed['units']);
         }
     }
+
+    /**
+     * Assessment is saved, advised on, and travels through exports and imports.
+     *
+     * @covers \local_abcld\checker
+     * @covers \local_abcld\interchange
+     */
+    public function test_assessment(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $design = manager::get_design($course);
+        foreach (['a', 'b', 'c'] as $title) {
+            $id = manager::save_card($design->id, (object) ['title' => $title, 'type' => 'practice', 'duration' => 5,
+                'week' => 1]);
+        }
+        $none = get_string('advice_noassessment', 'local_abcld');
+        $noformative = get_string('advice_noformative', 'local_abcld');
+        $messages = array_column(checker::check(manager::get_cards($design->id)), 'message');
+        $this->assertContains($none, $messages);
+
+        $data = manager::get_card($id, $design->id);
+        $data->assessment = 'summative';
+        manager::save_card($design->id, $data);
+        $messages = array_column(checker::check(manager::get_cards($design->id)), 'message');
+        $this->assertNotContains($none, $messages);
+        $this->assertContains($noformative, $messages);
+
+        // Saving without saying anything about assessment keeps it.
+        unset($data->assessment);
+        manager::save_card($design->id, $data);
+        $cards = manager::get_cards($design->id);
+        $this->assertSame(['none', 'none', 'summative'], array_column($cards, 'assessment'));
+
+        foreach ([interchange::to_json('t', $cards, [], false), interchange::to_csv($cards, [], false)] as $file) {
+            $read = interchange::parse($file)['cards'];
+            $this->assertSame(['none', 'none', 'summative'], array_column($read, 'assessment'));
+        }
+        // ABC Scéno only says that an activity is assessed.
+        $read = interchange::parse('{"cartes": [{"titre": "x", "evalu": "1"}]}')['cards'];
+        $this->assertSame('formative', $read[0]->assessment);
+    }
 }

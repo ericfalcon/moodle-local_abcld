@@ -37,7 +37,7 @@ class backup_local_abcld_plugin extends backup_local_plugin {
         $design = new backup_nested_element('design', ['id'], ['name', 'unitnames', 'timecreated', 'timemodified']);
         $cards = new backup_nested_element('cards');
         $card = new backup_nested_element('card', ['id'], [
-            'title', 'description', 'type', 'objective', 'modality', 'activity', 'outcomeid', 'outcomecreated',
+            'title', 'description', 'type', 'objective', 'modality', 'assessment', 'activity', 'outcomeid', 'outcomecreated',
             'outcomesynced', 'duration', 'sectionid', 'week', 'cmid', 'sortorder', 'timecreated', 'timemodified',
         ]);
 

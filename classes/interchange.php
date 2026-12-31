@@ -47,6 +47,9 @@ class interchange {
         'inperson' => 'Présentiel', 'synchronous' => 'Distanciel synchrone', 'asynchronous' => 'Distanciel asynchrone',
     ];
 
+    /** @var string[] Our assessment => spreadsheet and JSON label. */
+    const ASSESSMENT_LABELS = ['none' => '', 'formative' => 'Formative', 'summative' => 'Sommative'];
+
     /**
      * Read a JSON or CSV file.
      *
@@ -137,6 +140,7 @@ class interchange {
             'prod' => ['productionattendue', 'production'],
             'consignes' => ['consignes'],
             'activitemoodle' => ['activitemoodle'],
+            'evaluation' => ['evaluation'],
         ];
         foreach ($header as $index => $name) {
             foreach ($aliases as $key => $names) {
@@ -239,12 +243,26 @@ class interchange {
             }
         }
 
+        $evaluation = self::normalise($raw['evaluation'] ?? '');
+        if (strpos($evaluation, 'formati') === 0) {
+            $assessment = 'formative';
+        } else if (
+            strpos($evaluation, 'sommati') === 0 || strpos($evaluation, 'summati') === 0
+                || strpos($evaluation, 'certificati') === 0
+        ) {
+            $assessment = 'summative';
+        } else {
+            // ABC Scéno only says whether an activity is assessed: the lighter meaning is assumed.
+            $assessment = self::text($raw['evalu'] ?? '') === '1' ? 'formative' : 'none';
+        }
+
         return (object) [
             'title' => self::title($raw['titre'] ?? '') ?: get_string('importuntitled', 'local_abcld'),
             'description' => $description,
             'objective' => self::text($raw['objectifs'] ?? ''),
             'type' => $type,
             'modality' => $modality,
+            'assessment' => $assessment,
             'duration' => min(10080, max(0, (int) $duration)),
             'week' => $week,
             'activity' => clean_param(self::text($raw['activitemoodle'] ?? ''), PARAM_PLUGIN),
@@ -280,6 +298,8 @@ class interchange {
                 'duree' => (string) $card->duration,
                 'objectifs' => (string) $card->objective,
                 'activitemoodle' => (string) $card->activity,
+                'evalu' => $card->assessment === 'none' ? '0' : '1',
+                'evaluation' => self::ASSESSMENT_LABELS[$card->assessment] ?? '',
                 'description' => (string) $card->description,
             ];
         }
@@ -299,7 +319,7 @@ class interchange {
      */
     public static function to_csv(array $cards, array $units, bool $weekly): string {
         $rows = [['Séquence', 'Semaine(s)', 'Modalité', 'Activité', 'Mode ABC', 'Durée (min)',
-            'Objectifs d’apprentissage', 'Description', 'Activité Moodle']];
+            'Objectifs d’apprentissage', 'Description', 'Activité Moodle', 'Évaluation']];
         $positions = array_flip(self::unit_numbers($cards));
         foreach ($cards as $card) {
             $number = (int) $card->week;
@@ -313,6 +333,7 @@ class interchange {
                 $card->objective,
                 $card->description,
                 $card->activity,
+                self::ASSESSMENT_LABELS[$card->assessment] ?? '',
             ];
         }
         $lines = array_map(function ($row) {

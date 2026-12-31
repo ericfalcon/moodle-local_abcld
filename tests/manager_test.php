@@ -247,6 +247,13 @@ final class manager_test extends \advanced_testcase {
         $shape = exporter::shape_rows([$card]);
         $this->assertSame(['practice', 0.33], $shape[3]);
 
+        $ldj = json_decode(exporter::ldj('Course', [$card], [2 => 'Basics']), true);
+        $this->assertSame('Basics', $ldj['activities'][0]['title']);
+        $this->assertSame('Practice', $ldj['activities'][0]['slas'][0]['type']);
+        $this->assertSame('20', $ldj['activities'][0]['slas'][0]['duration']);
+        $this->assertSame('Wholly online', $ldj['modeOfDelivery']);
+        $this->assertSame('Identify', $ldj['outcomes']);
+
         $d2i = json_decode(exporter::d2i('Course', [$card], []), true);
         $line = $d2i['lignes'][0];
         $this->assertSame('entrainement', $line['travaux'][0]['type']);

@@ -55,6 +55,10 @@ switch ($format) {
         $content = \local_abcld\exporter::grid($design->name, $cards);
         send_file($content, $filename . '-grid.json', 0, 0, true, true, 'application/json');
         break;
+    case 'ldj':
+        $content = \local_abcld\exporter::ldj($design->name, $cards, $units);
+        send_file($content, $filename . '.ldj', 0, 0, true, true, 'application/json');
+        break;
     case 'scenar':
     case 'shape':
         require_once($CFG->libdir . '/odslib.class.php');

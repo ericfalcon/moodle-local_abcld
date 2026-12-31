@@ -97,6 +97,7 @@ $string['exportcsv'] = 'Tableur (.csv)';
 $string['exportd2i'] = 'ABC Learning Design, abc.d2i.show (.json)';
 $string['exportfor'] = 'Exporter pour';
 $string['exportgrid'] = 'Grille de scénarisation ABC Learning Design, cestpassicomplexe (.json)';
+$string['exportldj'] = 'Learning Designer, UCL (.ldj)';
 $string['exportpdf'] = 'PDF (à imprimer ou partager)';
 $string['exportscenar'] = 'Scenar (.ods)';
 $string['exportsceno'] = 'ABC Scéno (.json)';

@@ -28,7 +28,7 @@ namespace local_abcld;
  */
 class exporter {
     /** @var string[] Download targets, in the order of the menu. */
-    const TARGETS = ['pdf', 'sceno', 'scenar', 'd2i', 'grid', 'shape', 'csv'];
+    const TARGETS = ['pdf', 'sceno', 'scenar', 'd2i', 'grid', 'ldj', 'shape', 'csv'];
 
     /** @var string[] Our learning type => Scenar label. */
     const SCENAR_TYPES = [
@@ -72,6 +72,80 @@ class exporter {
             $rows[] = [$type, round($total / 60, 2)];
         }
         return $rows;
+    }
+
+    /** @var string[] Our learning type => key of UCL Learning Designer. */
+    const LDJ_TYPES = [
+        'acquisition' => 'Read', 'collaboration' => 'Collaborate', 'discussion' => 'Discuss',
+        'investigation' => 'Investigate', 'practice' => 'Practice', 'production' => 'Produce',
+    ];
+
+    /**
+     * Design file of the UCL Learning Designer: one teaching-learning activity per column.
+     *
+     * Learning Designer only records assessment on "Produce" activities: elsewhere it is written in the description.
+     *
+     * @param string $title
+     * @param \stdClass[] $cards
+     * @param string[] $units Column names indexed by number.
+     * @return string
+     */
+    public static function ldj(string $title, array $cards, array $units): string {
+        $activities = [];
+        $objectives = [];
+        $total = 0;
+        $online = 0;
+        foreach ($cards as $card) {
+            $number = (int) $card->week;
+            $type = self::LDJ_TYPES[$card->type];
+            $description = trim($card->title . "\n" . $card->description);
+            $sla = [
+                'type' => $type,
+                'duration' => (string) (int) $card->duration,
+                'tutorAvailable' => $card->modality === 'asynchronous' ? 'false' : 'true',
+                'onlineActivity' => $card->modality === 'inperson' ? 'false' : 'true',
+                'syncActivity' => $card->modality === 'asynchronous' ? 'false' : 'true',
+                'resources' => [],
+            ];
+            if ($card->assessment !== 'none') {
+                if ($type === 'Produce') {
+                    $sla['assessmentType'] = $card->assessment;
+                } else {
+                    $description .= "\n" . get_string('assessment_' . $card->assessment, 'local_abcld');
+                }
+            }
+            $sla['description'] = $description;
+            if (!isset($activities[$number])) {
+                $activities[$number] = ['title' => $units[$number] ?? 'Séquence ' . $number, 'resources' => [],
+                    'notes' => '', 'teachingMethod' => '', 'slas' => [], 'isCustom' => true];
+            }
+            $activities[$number]['slas'][] = $sla;
+            if (trim((string) $card->objective) !== '') {
+                $objectives[trim($card->objective)] = true;
+            }
+            $total += (int) $card->duration;
+            $online += $card->modality === 'inperson' ? 0 : 1;
+        }
+        ksort($activities);
+        $session = [
+            'name' => $title,
+            'type' => 'session',
+            'author' => '',
+            'exportedOn' => time() * 1000,
+            'topic' => $title,
+            'learningTime' => (string) $total,
+            'designedTime' => (string) $total,
+            'description' => '',
+            'aims' => '',
+            // A plain text is read back as one uncategorised outcome.
+            'outcomes' => implode("\n", array_keys($objectives)),
+            'activities' => array_values($activities),
+        ];
+        // The value used when everything is in person is not known, so the choice is then left to the author.
+        if ($online) {
+            $session['modeOfDelivery'] = $online === count($cards) ? 'Wholly online' : 'Blended';
+        }
+        return self::encode($session);
     }
 
     /**

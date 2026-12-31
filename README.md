@@ -21,7 +21,7 @@ Storyboard a course with the ABC Learning Design method, then build the course f
   Nothing is deleted automatically.
 - **Export for other tools**: choose ABC Scéno (JSON), [Scenar](https://scenar.forge.apps.education.fr/) (ODS),
   [abc.d2i.show](https://abc.d2i.show/) (JSON), the
-  [cestpassicomplexe scenario grid](https://cestpassicomplexe.github.io/ABC-Learning-Design/) (JSON), the hours per learning type for the UCL "ABC shape tool", PDF or CSV.
+  [cestpassicomplexe scenario grid](https://cestpassicomplexe.github.io/ABC-Learning-Design/) (JSON), [UCL Learning Designer](https://learning-designer.ucl.ac.uk/) (.ldj), the hours per learning type for the UCL "ABC shape tool", PDF or CSV.
   Each tool only keeps the information its format has a place for.
 - **Import**: ABC Scéno JSON or CSV.
 - **Backup**: the storyboard is part of course backup, restore, duplication and import.

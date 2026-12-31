@@ -64,7 +64,7 @@ ABC Learning Design method by Clive Young and Nataša Perović, UCL (2015), is l
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Learning types: Laurillard, D. (2012).
 Original resources at [abc-ld.org](https://abc-ld.org).
 
-This plugin is an independent implementation of the method. It is not affiliated with or endorsed by UCL.
+This plugin is an independent project. It is not affiliated with or endorsed by UCL or the ABC LD team.
 
 The file formats belong to the tools named above. This plugin is not part of any of them.
 

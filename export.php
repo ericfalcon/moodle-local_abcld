@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Download the storyboard as CSV, JSON or PDF.
+ * Download the storyboard as a PDF or as a file for another ABC Learning Design tool.
  *
  * @package    local_abcld
  * @copyright  2026 Eric Falcon
@@ -26,7 +26,7 @@ require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/filelib.php');
 
 $courseid = required_param('courseid', PARAM_INT);
-$format = required_param('format', PARAM_ALPHA);
+$format = required_param('format', PARAM_ALPHANUM);
 
 $course = get_course($courseid);
 require_login($course);
@@ -40,22 +40,43 @@ $weekly = \local_abcld\manager::uses_weeks($course);
 $filename = clean_filename('abc-' . $course->shortname) ?: 'abc-storyboard';
 
 switch ($format) {
-    case 'csv':
-        send_file(\local_abcld\interchange::to_csv($cards, $units, $weekly), $filename . '.csv', 0, 0, true, true, 'text/csv');
-        break;
-    case 'json':
-        send_file(
-            \local_abcld\interchange::to_json($design->name, $cards, $units, $weekly),
-            $filename . '.json',
-            0,
-            0,
-            true,
-            true,
-            'application/json'
-        );
-        break;
     case 'pdf':
         \local_abcld\pdf_export::send($course, $design, $cards, $filename . '.pdf');
+        break;
+    case 'sceno':
+        $content = \local_abcld\interchange::to_json($design->name, $cards, $units, $weekly);
+        send_file($content, $filename . '-sceno.json', 0, 0, true, true, 'application/json');
+        break;
+    case 'd2i':
+        $content = \local_abcld\exporter::d2i($design->name, $cards, $units);
+        send_file($content, $filename . '-d2i.json', 0, 0, true, true, 'application/json');
+        break;
+    case 'grid':
+        $content = \local_abcld\exporter::grid($design->name, $cards);
+        send_file($content, $filename . '-grid.json', 0, 0, true, true, 'application/json');
+        break;
+    case 'scenar':
+    case 'shape':
+        require_once($CFG->libdir . '/odslib.class.php');
+        $rows = $format === 'scenar'
+            ? \local_abcld\exporter::scenar_rows($cards, $units)
+            : \local_abcld\exporter::shape_rows($cards);
+        $workbook = new MoodleODSWorkbook($filename . '-' . $format . '.ods');
+        $workbook->send($filename . '-' . $format . '.ods');
+        $sheet = $workbook->add_worksheet($format);
+        foreach ($rows as $row => $values) {
+            foreach ($values as $column => $value) {
+                if (is_int($value) || is_float($value)) {
+                    $sheet->write_number($row, $column, $value);
+                } else {
+                    $sheet->write_string($row, $column, $value);
+                }
+            }
+        }
+        $workbook->close();
+        break;
+    case 'csv':
+        send_file(\local_abcld\interchange::to_csv($cards, $units, $weekly), $filename . '.csv', 0, 0, true, true, 'text/csv');
         break;
     default:
         throw new moodle_exception('invalidparameter', 'debug');

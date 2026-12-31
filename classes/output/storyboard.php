@@ -207,15 +207,10 @@ class storyboard implements \renderable, \templatable {
         return [
             'courseid' => $courseid,
             'importurl' => (new \moodle_url('/local/abcld/import.php', ['courseid' => $courseid]))->out(false),
-            'exports' => array_map(function ($format) use ($courseid) {
-                return [
-                    'label' => get_string('export' . $format, 'local_abcld'),
-                    'url' => (new \moodle_url(
-                        '/local/abcld/export.php',
-                        ['courseid' => $courseid, 'format' => $format]
-                    ))->out(false),
-                ];
-            }, ['pdf', 'csv', 'json']),
+            'exporturl' => (new \moodle_url('/local/abcld/export.php'))->out(false),
+            'exports' => array_map(function ($target) {
+                return ['value' => $target, 'label' => get_string('export' . $target, 'local_abcld')];
+            }, \local_abcld\exporter::TARGETS),
             'canmanage' => $this->canmanage,
             'cangenerate' => $this->canmanage && manager::uses_sections($this->course),
             'pullurl' => (new \moodle_url(

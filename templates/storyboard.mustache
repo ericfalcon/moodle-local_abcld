@@ -27,7 +27,8 @@
         "courseid": 2,
         "importurl": "#",
         "pullurl": "#",
-        "exports": [{"label": "PDF", "url": "#"}],
+        "exporturl": "#",
+        "exports": [{"value": "pdf", "label": "PDF"}],
         "hascards": true,
         "totalminutes": 90,
         "totalhours": 1.5,
@@ -64,9 +65,14 @@
     </p>
     {{/canmanage}}
     {{#hascards}}
-    <p class="abcld-exports">
-        {{#exports}}<a class="btn btn-sm btn-outline-secondary mr-1" href="{{url}}">{{label}}</a>{{/exports}}
-    </p>
+    <form class="abcld-exports d-flex flex-wrap align-items-center mb-2" method="get" action="{{exporturl}}">
+        <input type="hidden" name="courseid" value="{{courseid}}">
+        <label class="mr-2 me-2 mb-0" for="abcld-export-target">{{#str}} exportfor, local_abcld {{/str}}</label>
+        <select class="custom-select form-select w-auto mr-2 me-2" id="abcld-export-target" name="format">
+            {{#exports}}<option value="{{value}}">{{label}}</option>{{/exports}}
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">{{#str}} download {{/str}}</button>
+    </form>
     {{/hascards}}
 
     {{#canmanage}}{{#hascards}}<p class="text-muted small">{{#str}} draghelp, local_abcld {{/str}}</p>{{/hascards}}{{/canmanage}}

@@ -19,8 +19,11 @@ Storyboard a course with the ABC Learning Design method, then build the course f
   both adjustable in the site settings.
 - **Outcomes**: when outcomes are enabled, objectives and course outcomes are kept in step in both directions.
   Nothing is deleted automatically.
-- **Import and export**: compatible with [ABC Scéno](https://abc-sceno.forge.apps.education.fr/) (JSON, CSV);
-  PDF export.
+- **Export for other tools**: choose ABC Scéno (JSON), [Scenar](https://scenar.forge.apps.education.fr/) (ODS),
+  [abc.d2i.show](https://abc.d2i.show/) (JSON), the
+  [cestpassicomplexe scenario grid](https://cestpassicomplexe.github.io/ABC-Learning-Design/) (JSON), the hours per learning type for the UCL "ABC shape tool", PDF or CSV.
+  Each tool only keeps the information its format has a place for.
+- **Import**: ABC Scéno JSON or CSV.
 - **Backup**: the storyboard is part of course backup, restore, duplication and import.
 
 ## Requirements
@@ -63,7 +66,7 @@ Original resources at [abc-ld.org](https://abc-ld.org).
 
 This plugin is an independent implementation of the method. It is not affiliated with or endorsed by UCL.
 
-The file formats are those of ABC Scéno. This plugin is not part of ABC Scéno.
+The file formats belong to the tools named above. This plugin is not part of any of them.
 
 ## Support
 

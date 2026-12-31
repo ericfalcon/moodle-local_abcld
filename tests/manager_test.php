@@ -231,4 +231,32 @@ final class manager_test extends \advanced_testcase {
         $read = interchange::parse('{"cartes": [{"titre": "x", "evalu": "1"}]}')['cards'];
         $this->assertSame('formative', $read[0]->assessment);
     }
+
+    /**
+     * Files for the other tools carry every card with its values.
+     *
+     * @covers \local_abcld\exporter
+     */
+    public function test_exporter(): void {
+        $card = (object) ['id' => 7, 'title' => 'Quiz', 'description' => 'Do it', 'objective' => 'Identify',
+            'type' => 'practice', 'modality' => 'synchronous', 'assessment' => 'summative', 'duration' => 20,
+            'week' => 2, 'activity' => 'quiz'];
+        $rows = exporter::scenar_rows([$card], [2 => 'Basics']);
+        $this->assertSame(['Basics', 1, 'Quiz', 'Do it', 'Pratique', 20, 'Identify', 'quiz', '', ''], $rows[1]);
+
+        $shape = exporter::shape_rows([$card]);
+        $this->assertSame(['practice', 0.33], $shape[3]);
+
+        $d2i = json_decode(exporter::d2i('Course', [$card], []), true);
+        $line = $d2i['lignes'][0];
+        $this->assertSame('entrainement', $line['travaux'][0]['type']);
+        $this->assertSame('distanciel', $line['travaux'][0]['activites'][0]['modalite']);
+        $this->assertSame('sommative', $line['evaluation']['type']);
+        $this->assertSame($line['sequenceId'], $d2i['arbre']['sequences'][0]['id']);
+
+        $grid = json_decode(exporter::grid('Course', [$card]), true);
+        $this->assertSame('Pratique - Entrainement', $grid['activites'][0]['typeApprentissage']);
+        $this->assertSame('Distanciel Synchrone / Individuel', $grid['activites'][0]['modalite']);
+        $this->assertSame('Sommative', $grid['activites'][0]['evaluation']);
+    }
 }
